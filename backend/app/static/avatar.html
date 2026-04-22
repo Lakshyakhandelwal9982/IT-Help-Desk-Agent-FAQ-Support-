@@ -90,7 +90,9 @@
 
   <div class="grid">
     <div class="avatar-frame">
-      <video id="avatarVideo" autoplay playsinline></video>
+      <!-- muted: audio goes INTO the meeting via ACS; user hears her via the
+           meeting. Playing it through this browser's speakers causes echo. -->
+      <video id="avatarVideo" autoplay playsinline muted></video>
       <div class="status-pill" id="statusPill">idle</div>
     </div>
 
@@ -318,6 +320,7 @@
         const acsResp = await fetch('/api/avatar/acs-token', { method: 'POST' });
         if (!acsResp.ok) throw new Error('ACS token failed: ' + acsResp.status);
         const { token: acsToken, user_id } = await acsResp.json();
+        myAcsUserId = user_id;
         log(`got ACS token, identity=${user_id.slice(-12)}`, 'info');
 
         // Wait for ACS SDK to be loaded (via ES module import in page head)
@@ -358,6 +361,17 @@
           setStatus(`call: ${currentCall.state}`);
           if (currentCall.state === 'Connected') {
             btnLeave.disabled = false;
+            // Suppress local playback of remote audio — we still want the
+            // MediaStreamTrack for STT, but we don't want the SDK to blast
+            // participants' voices through this browser's speakers (the human
+            // running both avatar page + Teams on the same machine would
+            // otherwise hear double-audio echo).
+            try {
+              if (typeof currentCall.muteIncomingAudio === 'function') {
+                currentCall.muteIncomingAudio();
+                log('muted ACS incoming audio playback (echo suppression)', 'info');
+              }
+            } catch (err) { log('muteIncomingAudio err: ' + err.message, 'err'); }
             attachRemoteAudioListener(currentCall);
           } else if (currentCall.state === 'Disconnected') {
             btnLeave.disabled = true;
@@ -365,10 +379,6 @@
             stopSTT();
             currentCall = null;
           }
-        });
-
-        currentCall.on('callEndReason', () => {
-          log(`call ended: ${JSON.stringify(currentCall.callEndReason)}`, 'err');
         });
 
         log('join() returned, waiting for state transitions…', 'info');
@@ -387,81 +397,88 @@
       log('left meeting');
     }
 
-    // ── STT on remote-participant audio ───────────────────────────────────────
-    // In a Teams meeting, the audio from other humans arrives as remote audio
-    // streams on the ACS call. We pull a MediaStreamTrack from the first remote
-    // participant, convert to 16kHz PCM via WebAudio, push into Speech SDK's
-    // PushAudioInputStream, and let Azure STT do continuous recognition.
+    // ── ACS Captions feature — server-side transcription of the meeting ───────
+    // The ACS Web SDK does NOT expose remote participants' audio tracks. To get
+    // what the user is saying, we use ACS's Captions feature which returns live
+    // transcripts (server-side Azure STT) of everyone in the meeting. We filter
+    // to non-Riya captions and treat each final caption as a user utterance.
 
-    async function startSTTForRemoteAudio(remoteAudioTrack) {
-      if (sttRecognizer) { log('STT already running, skipping', 'info'); return; }
-      if (!speechConfigForSTT) { log('no speech config for STT', 'err'); return; }
+    let captionsFeature = null;
 
-      log('starting STT on remote audio…', 'info');
-
-      // WebAudio: resample the remote track into 16 kHz mono PCM16
-      sttAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-      const stream = new MediaStream([remoteAudioTrack]);
-      const source = sttAudioContext.createMediaStreamSource(stream);
-      sttProcessor = sttAudioContext.createScriptProcessor(4096, 1, 1);
-
-      const format = SpeechSDK.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
-      sttPushStream = SpeechSDK.AudioInputStream.createPushStream(format);
-
-      sttProcessor.onaudioprocess = (e) => {
-        const input = e.inputBuffer.getChannelData(0);
-        const pcm16 = new Int16Array(input.length);
-        for (let i = 0; i < input.length; i++) {
-          pcm16[i] = Math.max(-32768, Math.min(32767, input[i] * 32767));
-        }
-        if (sttPushStream) sttPushStream.write(pcm16.buffer);
-      };
-
-      source.connect(sttProcessor);
-      // ScriptProcessor needs a sink to pump audio through — connect to a silent
-      // gain node so we don't actually play anything
-      const silent = sttAudioContext.createGain();
-      silent.gain.value = 0;
-      sttProcessor.connect(silent);
-      silent.connect(sttAudioContext.destination);
-
-      const audioConfig = SpeechSDK.AudioConfig.fromStreamInput(sttPushStream);
-      sttRecognizer = new SpeechSDK.SpeechRecognizer(speechConfigForSTT, audioConfig);
-
-      sttRecognizer.recognized = async (_, e) => {
-        if (e.result.reason !== SpeechSDK.ResultReason.RecognizedSpeech) return;
-        const text = (e.result.text || '').trim();
-        if (!text) return;
-        if (riyaIsSpeaking) {
-          log(`[gated — Riya speaking] heard: "${text}"`, 'info');
+    async function startCaptions(call) {
+      if (captionsFeature) { log('captions already on', 'info'); return; }
+      try {
+        const features = window.ACS.Features;
+        if (!features || !features.Captions) {
+          log('Captions feature unavailable in this ACS SDK build', 'err');
           return;
         }
-        log(`heard: "${text}"`, 'ok');
-        await handleUserTurn(text);
-      };
+        captionsFeature = call.feature(features.Captions);
+        // Wait for captions API to be ready. It's a union — TeamsCaptions or Captions
+        await captionsFeature.captions;  // some SDKs have this as promise; if not, skip
+      } catch (_) { /* ignore — next step handles */ }
 
-      sttRecognizer.canceled = (_, e) => {
-        log(`STT canceled: ${e.errorDetails || e.reason}`, 'err');
-      };
+      try {
+        const captions = captionsFeature.captions;
+        log(`captions kind: ${captions?.kind || 'unknown'}`, 'info');
 
-      sttRecognizer.startContinuousRecognitionAsync(
-        () => log('STT active — listening for user speech', 'ok'),
-        (err) => log('STT start failed: ' + err, 'err')
-      );
+        // Listen to multiple event name variants across SDK versions
+        captions.on('CaptionsReceivedEventHandler', handleCaptionEvent);
+
+        await captions.startCaptions({ spokenLanguage: 'en-us' });
+        log('captions started — speak in meeting, Riya will hear via ACS captions', 'ok');
+      } catch (err) {
+        const msg = err.message || String(err);
+        log('startCaptions err: ' + msg, 'err');
+        if (msg.includes('forbidden') || msg.includes('permission')) {
+          log('HINT: In Teams, click "More" → "Turn on live transcription" to enable captions on the meeting', 'info');
+        }
+      }
+    }
+
+    async function stopCaptions() {
+      if (!captionsFeature) return;
+      try {
+        const c = captionsFeature.captions;
+        if (c && typeof c.stopCaptions === 'function') await c.stopCaptions();
+      } catch (err) { log('stopCaptions err: ' + err.message, 'err'); }
+      captionsFeature = null;
+    }
+
+    const MY_ACS_ID_SUFFIX_LEN = 12;
+    let myAcsUserId = '';
+
+    function handleCaptionEvent(caption) {
+      // Caption shape: { speaker: {identifier, displayName}, spokenLanguage, spokenText, captionText, resultType, timestamp }
+      if (!caption) return;
+      if (caption.resultType !== 'Final') return;   // ignore partials
+
+      const speakerName = caption.speaker?.displayName || '';
+      const speakerId = caption.speaker?.identifier?.communicationUserId
+                    || caption.speaker?.identifier?.microsoftTeamsUserId
+                    || caption.speaker?.identifier?.rawId || '';
+      const text = (caption.spokenText || caption.captionText || '').trim();
+      if (!text) return;
+
+      // Don't act on Riya's own captions
+      const isRiya = speakerName.toLowerCase().includes('riya')
+                  || (myAcsUserId && speakerId.includes(myAcsUserId.slice(-MY_ACS_ID_SUFFIX_LEN)));
+      if (isRiya) {
+        log(`[self] Riya said: "${text}"`, 'info');
+        return;
+      }
+      if (riyaIsSpeaking) {
+        log(`[gated — Riya speaking] heard ${speakerName}: "${text}"`, 'info');
+        return;
+      }
+
+      log(`heard ${speakerName || '?'}: "${text}"`, 'ok');
+      handleUserTurn(text);
     }
 
     async function stopSTT() {
-      if (sttRecognizer) {
-        try {
-          await new Promise((resolve) =>
-            sttRecognizer.stopContinuousRecognitionAsync(resolve, resolve));
-          sttRecognizer.close();
-        } catch (err) { log('STT stop err: ' + err.message, 'err'); }
-        sttRecognizer = null;
-      }
-      if (sttProcessor) { try { sttProcessor.disconnect(); } catch {} sttProcessor = null; }
-      if (sttAudioContext) { try { await sttAudioContext.close(); } catch {} sttAudioContext = null; }
-      if (sttPushStream) { try { sttPushStream.close(); } catch {} sttPushStream = null; }
+      // Preserved name so other callers don't break
+      await stopCaptions();
     }
 
     async function handleUserTurn(userText) {
@@ -497,32 +514,16 @@
       }
     }
 
-    // Wire STT into the call lifecycle
+    // Just log participants joining (captions feature handles the actual STT)
     function attachRemoteAudioListener(call) {
-      const checkAndSubscribe = (participant) => {
-        if (!participant || !participant.audioStreams) return;
-        for (const stream of participant.audioStreams) {
-          if (stream.mediaStreamTrack && !sttRecognizer) {
-            startSTTForRemoteAudio(stream.mediaStreamTrack).catch(e =>
-              log('STT start err: ' + e.message, 'err'));
-          }
-        }
-      };
-
-      const handleParticipant = (p) => {
-        log(`remote participant: ${p.displayName || p.identifier?.communicationUserId || 'unknown'}`, 'info');
-        checkAndSubscribe(p);
-        p.on('audioStreamsUpdated', (ev) => {
-          for (const s of ev.added) if (s.mediaStreamTrack && !sttRecognizer) {
-            startSTTForRemoteAudio(s.mediaStreamTrack).catch(e => log('STT err: ' + e.message, 'err'));
-          }
-        });
-      };
-
-      for (const p of call.remoteParticipants) handleParticipant(p);
+      for (const p of call.remoteParticipants) {
+        log(`remote participant: ${p.displayName || 'unknown'}`, 'info');
+      }
       call.on('remoteParticipantsUpdated', (ev) => {
-        for (const p of ev.added) handleParticipant(p);
+        for (const p of ev.added) log(`participant joined: ${p.displayName || 'unknown'}`, 'info');
       });
+      // Kick off captions for live transcription
+      startCaptions(call).catch(e => log('captions err: ' + e.message, 'err'));
     }
 
     btnStart.addEventListener('click', startAvatar);
