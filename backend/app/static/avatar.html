@@ -405,6 +405,13 @@
             btnJoin.disabled = false;
             stopSTT();
             currentCall = null;
+            // In auto mode (headless), close the page so the Playwright runner
+            // can reap the browser cleanly instead of leaving a zombie Riya.
+            const autoMode = new URLSearchParams(window.location.search).get('auto') === '1';
+            if (autoMode) {
+              log('[auto] call disconnected — signaling shutdown', 'info');
+              setTimeout(() => { try { window.close(); } catch {} }, 1500);
+            }
           }
         });
 

@@ -215,6 +215,12 @@ async def _handle_call_me_intent(text: str, turn_context: TurnContext) -> bool:
             f"Join this meeting and you'll see me there:\n\n{meeting_url}"
         ))
 
+        # Stop any existing Riya sessions so we don't stack up zombies
+        for existing in avatar_runner.list_sessions():
+            logger.info("Stopping existing Riya session %s before launching new one",
+                        existing["session_id"])
+            await avatar_runner.stop_session(existing["session_id"])
+
         # Spawn Riya in a background task so we don't block the reply
         import asyncio
         asyncio.create_task(avatar_runner.launch_riya_in_meeting(
