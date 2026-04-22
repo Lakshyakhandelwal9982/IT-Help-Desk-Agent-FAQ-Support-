@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1100" font-family="-apple-system, Inter, Segoe UI, sans-serif">
+  <defs>
+    <linearGradient id="brand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .svc-title { font-size: 14px; font-weight: 700; fill: #fff; }
+      .svc-sub { font-size: 10px; fill: #c7d2fe; }
+      .method { font-size: 11px; fill: #334155; font-family: ui-monospace, Menlo, monospace; }
+      .desc { font-size: 10px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <rect x="0" y="0" width="1400" height="60" fill="url(#brand)"/>
+  <text x="30" y="38" font-size="22" font-weight="700" fill="#fff">Service Layer — Internal Components &amp; Interactions</text>
+  <text x="1370" y="38" font-size="13" fill="#c7d2fe" text-anchor="end">AG-IT-0426-001 · LLD</text>
+
+  <!-- API Routes Layer -->
+  <rect x="30" y="90" width="1340" height="90" rx="10" fill="#ecfeff" stroke="#67e8f9" stroke-width="1.5"/>
+  <text x="50" y="115" font-size="12" font-weight="700" fill="#0e7490">API ROUTES (FastAPI)</text>
+
+  <g font-size="10.5">
+    <rect x="50" y="125" width="120" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="110" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">auth.py</text>
+    <text x="110" y="158" text-anchor="middle" fill="#64748b">/token /me</text>
+
+    <rect x="180" y="125" width="120" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="240" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">chat.py</text>
+    <text x="240" y="158" text-anchor="middle" fill="#64748b">/query /rate</text>
+
+    <rect x="310" y="125" width="130" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="375" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">articles.py</text>
+    <text x="375" y="158" text-anchor="middle" fill="#64748b">CRUD · review · publish</text>
+
+    <rect x="450" y="125" width="140" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="520" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">escalations.py</text>
+    <text x="520" y="158" text-anchor="middle" fill="#64748b">assign · resolve</text>
+
+    <rect x="600" y="125" width="140" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="670" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">access_requests.py</text>
+    <text x="670" y="158" text-anchor="middle" fill="#64748b">create · decide</text>
+
+    <rect x="750" y="125" width="130" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="815" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">documents.py</text>
+    <text x="815" y="158" text-anchor="middle" fill="#64748b">upload · approve</text>
+
+    <rect x="890" y="125" width="110" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="945" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">tools.py</text>
+    <text x="945" y="158" text-anchor="middle" fill="#64748b">CRUD · review</text>
+
+    <rect x="1010" y="125" width="120" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="1070" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">analytics.py</text>
+    <text x="1070" y="158" text-anchor="middle" fill="#64748b">summary · gaps</text>
+
+    <rect x="1140" y="125" width="110" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="1195" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">audit.py</text>
+    <text x="1195" y="158" text-anchor="middle" fill="#64748b">list · export CSV</text>
+
+    <rect x="1260" y="125" width="110" height="45" rx="6" fill="#fff" stroke="#67e8f9"/>
+    <text x="1315" y="143" text-anchor="middle" font-weight="700" fill="#0e7490">core/rbac</text>
+    <text x="1315" y="158" text-anchor="middle" fill="#64748b">require_roles()</text>
+  </g>
+
+  <!-- Core Services Row -->
+  <text x="50" y="215" font-size="12" font-weight="700" fill="#334155" letter-spacing="0.5">CORE SERVICES</text>
+
+  <!-- agent.py - the orchestrator -->
+  <g>
+    <rect x="30" y="230" width="430" height="340" rx="12" fill="#fff" stroke="#10b981" stroke-width="2"/>
+    <rect x="30" y="230" width="430" height="36" rx="12" fill="#10b981"/>
+    <text x="50" y="254" class="svc-title">agent.py — Orchestrator</text>
+    <text x="50" y="284" class="method">process_query(query, session_id, user, db)</text>
+    <text x="50" y="298" class="desc">Main entry · RAG → confidence → LLM → tool loop</text>
+
+    <text x="50" y="320" class="method">_call_llm(messages, tools, user, db)</text>
+    <text x="50" y="334" class="desc">OpenAI SDK → OpenRouter · agentic loop (5 iterations max)</text>
+
+    <text x="50" y="356" class="method">_handle_troubleshooting_confirmation()</text>
+    <text x="50" y="370" class="desc">Advance step · escalate on exhaustion</text>
+
+    <text x="50" y="392" class="method">_escalate(session, user, query, articles_tried, steps_tried)</text>
+    <text x="50" y="406" class="desc">Create Escalation · SLA deadline = now + 4h</text>
+
+    <text x="50" y="428" class="method">_log_gap(session, user, query)</text>
+    <text x="50" y="442" class="desc">Record unmatched query for content planning</text>
+
+    <text x="50" y="464" class="method">_load_published_tools(db) → list[dict]</text>
+    <text x="50" y="478" class="desc">Load tools from registry · convert to OpenAI schema</text>
+
+    <text x="50" y="500" class="method">_parse_claude_text(text) → dict</text>
+    <text x="50" y="514" class="desc">Strip ```json fences · fallback to raw text</text>
+
+    <text x="50" y="536" class="method">submit_rating(session_id, rating, user_id, db)</text>
+    <text x="50" y="550" class="desc">Update latest interaction · log RATING_SUBMITTED</text>
+  </g>
+
+  <!-- knowledge_base.py -->
+  <g>
+    <rect x="490" y="230" width="410" height="200" rx="12" fill="#fff" stroke="#8b5cf6" stroke-width="2"/>
+    <rect x="490" y="230" width="410" height="36" rx="12" fill="#8b5cf6"/>
+    <text x="510" y="254" class="svc-title">knowledge_base.py — RAG Engine</text>
+    <text x="510" y="284" class="method">search(query, db, top_k=5, context_tag=None)</text>
+    <text x="510" y="298" class="desc">Embed query · pgvector cosine search · join articles</text>
+
+    <text x="510" y="320" class="method">index_article(article, db)</text>
+    <text x="510" y="334" class="desc">Delete old chunks · chunk text · embed · store</text>
+
+    <text x="510" y="356" class="method">classify_confidence(score) → "HIGH" | "LOW" | "NONE"</text>
+    <text x="510" y="370" class="desc">≥0.50 HIGH · ≥0.35 LOW · else NONE</text>
+
+    <text x="510" y="392" class="method">SQL: 1 - (embedding &lt;=&gt; CAST(:vec AS vector))</text>
+    <text x="510" y="406" class="desc">Conditional query variants (avoid asyncpg null type errors)</text>
+  </g>
+
+  <!-- embedding.py -->
+  <g>
+    <rect x="930" y="230" width="440" height="200" rx="12" fill="#fff" stroke="#db2777" stroke-width="2"/>
+    <rect x="930" y="230" width="440" height="36" rx="12" fill="#db2777"/>
+    <text x="950" y="254" class="svc-title">embedding.py — Voyage AI Client</text>
+    <text x="950" y="284" class="method">embed_query(query) → list[float]</text>
+    <text x="950" y="298" class="desc">input_type="query" · async wrapper (run_in_executor)</text>
+
+    <text x="950" y="320" class="method">embed_texts(texts) → list[list[float]]</text>
+    <text x="950" y="334" class="desc">input_type="document" · batch embedding</text>
+
+    <text x="950" y="356" class="method">_embed_with_retry(fn, max_retries=4)</text>
+    <text x="950" y="370" class="desc">Exponential backoff: 22s → 44s → 88s → 120s (capped)</text>
+
+    <text x="950" y="392" class="method">chunk_text(text, chunk_size=500, overlap=50)</text>
+    <text x="950" y="406" class="desc">Word-based sliding window chunking</text>
+  </g>
+
+  <!-- session_manager.py -->
+  <g>
+    <rect x="490" y="450" width="410" height="130" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="490" y="450" width="410" height="36" rx="12" fill="#f59e0b"/>
+    <text x="510" y="474" class="svc-title">session_manager.py — State Machine</text>
+    <text x="510" y="504" class="method">get_or_create_session(user_id, session_id, db)</text>
+    <text x="510" y="520" class="method">start_troubleshooting(session, article, db)</text>
+    <text x="510" y="536" class="method">advance_step(session, db)  ·  close_session(session, status, db)</text>
+    <text x="510" y="556" class="desc">States: ACTIVE → TROUBLESHOOTING → RESOLVED | ESCALATED | ABANDONED</text>
+  </g>
+
+  <!-- tool_executor.py -->
+  <g>
+    <rect x="930" y="450" width="440" height="180" rx="12" fill="#fff" stroke="#0891b2" stroke-width="2"/>
+    <rect x="930" y="450" width="440" height="36" rx="12" fill="#0891b2"/>
+    <text x="950" y="474" class="svc-title">tool_executor.py — Tool Execution</text>
+    <text x="950" y="504" class="method">execute_tool(tool_name, args, user, db, session_id)</text>
+    <text x="950" y="518" class="desc">Load → eligibility → approval gate → HTTP call → audit</text>
+
+    <text x="950" y="540" class="method">_check_eligibility(user, rules)</text>
+    <text x="950" y="554" class="desc">Evaluate rules · raises EligibilityError</text>
+
+    <text x="950" y="576" class="method">AccessRequest creation on approval_required=True</text>
+    <text x="950" y="590" class="desc">raises ApprovalRequiredError(request_id)</text>
+
+    <text x="950" y="612" class="method">tool.call_count++ · tool.failure_count++ on 4xx/5xx</text>
+  </g>
+
+  <!-- audit_logger.py -->
+  <g>
+    <rect x="30" y="600" width="430" height="110" rx="12" fill="#fff" stroke="#374151" stroke-width="2"/>
+    <rect x="30" y="600" width="430" height="36" rx="12" fill="#374151"/>
+    <text x="50" y="624" class="svc-title">audit_logger.py — Append-Only Trail</text>
+    <text x="50" y="654" class="method">log_event(db, event_type, session_id, user_id, article_id, outcome, detail)</text>
+    <text x="50" y="670" class="desc">INSERT only · called 20+ event types (QUERY_RECEIVED, STEP_PRESENTED, ...)</text>
+    <text x="50" y="690" class="desc">No UPDATE/DELETE permissions granted in production</text>
+  </g>
+
+  <!-- document_ingestion.py -->
+  <g>
+    <rect x="490" y="600" width="410" height="180" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="490" y="600" width="410" height="36" rx="12" fill="#7c3aed"/>
+    <text x="510" y="624" class="svc-title">document_ingestion.py — Legacy Docs</text>
+    <text x="510" y="654" class="method">ingest_document(file, user_id, category, tags, db)</text>
+    <text x="510" y="668" class="desc">Detect type · extract · chunk · embed · index</text>
+
+    <text x="510" y="690" class="method">_extract_pdf / _extract_docx / _extract_xlsx / _extract_pptx</text>
+    <text x="510" y="704" class="desc">pdfplumber · python-docx · pandas · python-pptx</text>
+
+    <text x="510" y="726" class="method">Creates IngestedDocument + ArticleChunk records</text>
+    <text x="510" y="740" class="desc">Chunks require per-chunk Ops Lead approval before PUBLISHED</text>
+
+    <text x="510" y="762" class="desc" fill="#dc2626">⚠ Free-tier rate limit handled by embedding retry</text>
+  </g>
+
+  <!-- sla_monitor.py -->
+  <g>
+    <rect x="930" y="650" width="440" height="130" rx="12" fill="#fff" stroke="#ef4444" stroke-width="2"/>
+    <rect x="930" y="650" width="440" height="36" rx="12" fill="#ef4444"/>
+    <text x="950" y="674" class="svc-title">sla_monitor.py — Background Watchdog</text>
+    <text x="950" y="704" class="method">run_sla_monitor()  ·  asyncio.sleep(300) loop</text>
+    <text x="950" y="720" class="desc">Started from FastAPI lifespan · runs every 5 minutes</text>
+
+    <text x="950" y="742" class="method">check_sla_breaches() → mark escalation.status = SLA_BREACHED</text>
+    <text x="950" y="758" class="desc">PENDING/ASSIGNED escalations with sla_deadline &lt; now()</text>
+  </g>
+
+  <!-- analytics.py -->
+  <g>
+    <rect x="30" y="730" width="430" height="130" rx="12" fill="#fff" stroke="#f97316" stroke-width="2"/>
+    <rect x="30" y="730" width="430" height="36" rx="12" fill="#f97316"/>
+    <text x="50" y="754" class="svc-title">analytics.py — Dashboard Queries</text>
+    <text x="50" y="784" class="method">query_resolution_summary()  ·  gap_log_summary()</text>
+    <text x="50" y="800" class="method">content_health()  ·  escalation_analysis()</text>
+    <text x="50" y="820" class="desc">Resolution rate · escalation rate · avg rating · SLA breaches · top gaps</text>
+    <text x="50" y="840" class="desc">All queries aggregated at request time (no pre-computed cache)</text>
+  </g>
+
+  <!-- External Dependencies -->
+  <text x="50" y="900" font-size="12" font-weight="700" fill="#334155" letter-spacing="0.5">EXTERNAL DEPENDENCIES</text>
+
+  <g>
+    <rect x="30" y="915" width="320" height="120" rx="10" fill="#fce7f3" stroke="#f9a8d4" stroke-width="1.5"/>
+    <text x="190" y="940" font-size="14" font-weight="700" fill="#9f1239" text-anchor="middle">Voyage AI</text>
+    <text x="190" y="960" font-size="11" fill="#881337" text-anchor="middle">api.voyageai.com</text>
+    <text x="190" y="980" font-size="10" fill="#7f1d1d" text-anchor="middle">Model: voyage-3 · 1024 dims</text>
+    <text x="190" y="997" font-size="10" fill="#7f1d1d" text-anchor="middle">Free tier: 3 RPM · 200M tokens</text>
+    <text x="190" y="1014" font-size="10" fill="#7f1d1d" text-anchor="middle">Called from: embedding.py</text>
+  </g>
+
+  <g>
+    <rect x="370" y="915" width="320" height="120" rx="10" fill="#fce7f3" stroke="#f9a8d4" stroke-width="1.5"/>
+    <text x="530" y="940" font-size="14" font-weight="700" fill="#9f1239" text-anchor="middle">OpenRouter → Claude</text>
+    <text x="530" y="960" font-size="11" fill="#881337" text-anchor="middle">openrouter.ai/api/v1</text>
+    <text x="530" y="980" font-size="10" fill="#7f1d1d" text-anchor="middle">Model: anthropic/claude-sonnet-4-5</text>
+    <text x="530" y="997" font-size="10" fill="#7f1d1d" text-anchor="middle">OpenAI-compatible · max_tokens=1024</text>
+    <text x="530" y="1014" font-size="10" fill="#7f1d1d" text-anchor="middle">Called from: agent.py (_call_llm)</text>
+  </g>
+
+  <g>
+    <rect x="710" y="915" width="320" height="120" rx="10" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+    <text x="870" y="940" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">PostgreSQL + pgvector</text>
+    <text x="870" y="960" font-size="11" fill="#78350f" text-anchor="middle">localhost:5432 (dev) · Postgres.app</text>
+    <text x="870" y="980" font-size="10" fill="#78350f" text-anchor="middle">SQLAlchemy 2.0 async + asyncpg</text>
+    <text x="870" y="997" font-size="10" fill="#78350f" text-anchor="middle">Extension: vector (1024-dim)</text>
+    <text x="870" y="1014" font-size="10" fill="#78350f" text-anchor="middle">IVFFlat cosine index (lists=100)</text>
+  </g>
+
+  <g>
+    <rect x="1050" y="915" width="320" height="120" rx="10" fill="#ddd6fe" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="1210" y="940" font-size="14" font-weight="700" fill="#4c1d95" text-anchor="middle">External Tool Endpoints</text>
+    <text x="1210" y="960" font-size="11" fill="#5b21b6" text-anchor="middle">(Configured in Tool Registry)</text>
+    <text x="1210" y="980" font-size="10" fill="#4c1d95" text-anchor="middle">VPN · Drive · Software licensing</text>
+    <text x="1210" y="997" font-size="10" fill="#4c1d95" text-anchor="middle">Auth: API_KEY · BEARER · OAUTH2</text>
+    <text x="1210" y="1014" font-size="10" fill="#4c1d95" text-anchor="middle">Called from: tool_executor.py</text>
+  </g>
+
+  <!-- Connecting arrows -->
+  <g stroke="#94a3b8" stroke-width="1.5" fill="none" stroke-dasharray="4,3">
+    <!-- chat.py → agent.py -->
+    <path d="M 240 170 L 240 230" marker-end="url(#arr)"/>
+    <!-- articles.py → knowledge_base.py (via index_article) -->
+    <path d="M 375 170 L 375 200 L 695 200 L 695 230" marker-end="url(#arr)"/>
+    <!-- agent → knowledge_base -->
+    <path d="M 460 330 L 490 330" marker-end="url(#arr)"/>
+    <!-- knowledge_base → embedding -->
+    <path d="M 900 330 L 930 330" marker-end="url(#arr)"/>
+    <!-- agent → session_manager -->
+    <path d="M 460 500 L 490 500" marker-end="url(#arr)"/>
+    <!-- agent → tool_executor -->
+    <path d="M 460 400 L 930 520" marker-end="url(#arr)"/>
+    <!-- agent → audit_logger -->
+    <path d="M 250 570 L 250 600" marker-end="url(#arr)"/>
+    <!-- documents.py → document_ingestion -->
+    <path d="M 815 170 L 815 600" marker-end="url(#arr)"/>
+    <!-- escalations.py → sla_monitor -->
+    <path d="M 520 170 L 520 200 L 1150 200 L 1150 650" marker-end="url(#arr)"/>
+  </g>
+</svg>

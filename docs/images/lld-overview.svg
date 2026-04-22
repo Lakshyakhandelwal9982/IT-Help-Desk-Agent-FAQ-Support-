@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2200" font-family="-apple-system, Inter, Segoe UI, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+    <linearGradient id="hero" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1e293b" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+    </marker>
+    <style>
+      .step-num { font-size: 18px; font-weight: 800; fill: #fff; }
+      .step-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .step-body { font-size: 11.5px; fill: #475569; }
+      .card-title { font-size: 15px; font-weight: 700; fill: #fff; letter-spacing: 0.3px; }
+      .section-hdr { font-size: 22px; font-weight: 800; fill: #0f172a; }
+      .section-sub { font-size: 13px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="2200" fill="url(#bg)"/>
+
+  <!-- HERO -->
+  <rect x="0" y="0" width="1600" height="180" fill="url(#hero)"/>
+  <text x="60" y="70" font-size="36" font-weight="800" fill="#fff">IT Help Desk Agent</text>
+  <text x="60" y="110" font-size="18" fill="#d1fae5">Low-Level Design — how the pieces actually work together</text>
+  <text x="60" y="145" font-size="13" fill="#a7f3d0" letter-spacing="2">THE FLOWS · PATTERNS · SAFEGUARDS  ·  AG-IT-0426-001</text>
+
+  <!-- ═════════ SECTION 1: THE JOURNEY OF A QUERY ═════════ -->
+  <text x="60" y="240" class="section-hdr">The Journey of One Query</text>
+  <text x="60" y="263" class="section-sub">Follow "My laptop won't turn on" from click to resolution</text>
+
+  <!-- Horizontal flow with 8 steps -->
+  <g transform="translate(60, 290)">
+    <!-- Step 1 -->
+    <circle cx="30" cy="30" r="26" fill="#4f46e5"/>
+    <text x="30" y="37" class="step-num" text-anchor="middle">1</text>
+    <rect x="70" y="5" width="260" height="150" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <text x="85" y="30" class="step-title">User sends message</text>
+    <text x="85" y="55" class="step-body">Browser POSTs to /api/chat/query with</text>
+    <text x="85" y="72" class="step-body">the message + existing session ID (if any)</text>
+    <text x="85" y="95" class="step-body">+ JWT in Authorization header.</text>
+    <text x="85" y="128" font-size="10" fill="#4f46e5" font-weight="700" letter-spacing="1">HANDLED BY</text>
+    <text x="85" y="143" font-size="11" fill="#334155" font-style="italic">Chat route + JWT auth dependency</text>
+
+    <!-- Arrow -->
+    <line x1="340" y1="80" x2="380" y2="80" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Step 2 -->
+    <circle cx="410" cy="30" r="26" fill="#4f46e5"/>
+    <text x="410" y="37" class="step-num" text-anchor="middle">2</text>
+    <rect x="450" y="5" width="260" height="150" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <text x="465" y="30" class="step-title">Session lookup / create</text>
+    <text x="465" y="55" class="step-body">Is there an active conversation?</text>
+    <text x="465" y="72" class="step-body">If yes → continue. If no → new session.</text>
+    <text x="465" y="95" class="step-body">State matters for troubleshooting.</text>
+    <text x="465" y="128" font-size="10" fill="#4f46e5" font-weight="700" letter-spacing="1">HANDLED BY</text>
+    <text x="465" y="143" font-size="11" fill="#334155" font-style="italic">Session Manager service</text>
+
+    <line x1="720" y1="80" x2="760" y2="80" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Step 3 -->
+    <circle cx="790" cy="30" r="26" fill="#db2777"/>
+    <text x="790" y="37" class="step-num" text-anchor="middle">3</text>
+    <rect x="830" y="5" width="260" height="150" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <text x="845" y="30" class="step-title">Embed the question</text>
+    <text x="845" y="55" class="step-body">Send text to Voyage AI → get back a</text>
+    <text x="845" y="72" class="step-body">1024-number fingerprint of meaning.</text>
+    <text x="845" y="95" class="step-body">~200ms. Retry on rate limit.</text>
+    <text x="845" y="128" font-size="10" fill="#db2777" font-weight="700" letter-spacing="1">HANDLED BY</text>
+    <text x="845" y="143" font-size="11" fill="#334155" font-style="italic">Embedding service + Voyage AI</text>
+
+    <line x1="1100" y1="80" x2="1140" y2="80" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Step 4 -->
+    <circle cx="1170" cy="30" r="26" fill="#f59e0b"/>
+    <text x="1170" y="37" class="step-num" text-anchor="middle">4</text>
+    <rect x="1210" y="5" width="320" height="150" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <text x="1225" y="30" class="step-title">Find similar content (RAG)</text>
+    <text x="1225" y="55" class="step-body">pgvector cosine search returns top-5</text>
+    <text x="1225" y="72" class="step-body">chunks most similar to the question.</text>
+    <text x="1225" y="95" class="step-body">Scored 0.0–1.0. Best match wins.</text>
+    <text x="1225" y="128" font-size="10" fill="#f59e0b" font-weight="700" letter-spacing="1">HANDLED BY</text>
+    <text x="1225" y="143" font-size="11" fill="#334155" font-style="italic">Knowledge Engine + pgvector</text>
+
+    <!-- Row 2 -->
+    <!-- Step 5 -->
+    <circle cx="30" cy="210" r="26" fill="#10b981"/>
+    <text x="30" y="217" class="step-num" text-anchor="middle">5</text>
+    <rect x="70" y="185" width="260" height="150" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <text x="85" y="210" class="step-title">Classify confidence</text>
+    <text x="85" y="235" class="step-body">≥ 0.50 → HIGH confidence, answer it</text>
+    <text x="85" y="252" class="step-body">≥ 0.35 → LOW, answer carefully</text>
+    <text x="85" y="269" class="step-body">&lt; 0.35 → NONE, skip to escalation</text>
+    <text x="85" y="308" font-size="10" fill="#10b981" font-weight="700" letter-spacing="1">HANDLED BY</text>
+    <text x="85" y="323" font-size="11" fill="#334155" font-style="italic">Knowledge Engine · classify()</text>
+
+    <line x1="340" y1="260" x2="380" y2="260" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Step 6 -->
+    <circle cx="410" cy="210" r="26" fill="#7c3aed"/>
+    <text x="410" y="217" class="step-num" text-anchor="middle">6</text>
+    <rect x="450" y="185" width="260" height="150" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <text x="465" y="210" class="step-title">Build context + call Claude</text>
+    <text x="465" y="235" class="step-body">Pack top chunks + question + tool list.</text>
+    <text x="465" y="252" class="step-body">Send to Claude (via OpenRouter).</text>
+    <text x="465" y="269" class="step-body">Claude writes grounded answer.</text>
+    <text x="465" y="308" font-size="10" fill="#7c3aed" font-weight="700" letter-spacing="1">HANDLED BY</text>
+    <text x="465" y="323" font-size="11" fill="#334155" font-style="italic">Agent orchestrator · _call_llm()</text>
+
+    <line x1="720" y1="260" x2="760" y2="260" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Step 7 -->
+    <circle cx="790" cy="210" r="26" fill="#ef4444"/>
+    <text x="790" y="217" class="step-num" text-anchor="middle">7</text>
+    <rect x="830" y="185" width="260" height="150" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <text x="845" y="210" class="step-title">Branch: FAQ vs Troubleshoot</text>
+    <text x="845" y="235" class="step-body">If matched article has steps →</text>
+    <text x="845" y="252" class="step-body">TROUBLESHOOTING state, send Step 1.</text>
+    <text x="845" y="269" class="step-body">Else → send answer + rating prompt.</text>
+    <text x="845" y="308" font-size="10" fill="#ef4444" font-weight="700" letter-spacing="1">HANDLED BY</text>
+    <text x="845" y="323" font-size="11" fill="#334155" font-style="italic">Agent + Session Manager</text>
+
+    <line x1="1100" y1="260" x2="1140" y2="260" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Step 8 -->
+    <circle cx="1170" cy="210" r="26" fill="#1e293b"/>
+    <text x="1170" y="217" class="step-num" text-anchor="middle">8</text>
+    <rect x="1210" y="185" width="320" height="150" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <text x="1225" y="210" class="step-title">Log everything, return</text>
+    <text x="1225" y="235" class="step-body">Write QUERY_RECEIVED, INTENT_MATCHED,</text>
+    <text x="1225" y="252" class="step-body">STEP_PRESENTED to append-only audit log.</text>
+    <text x="1225" y="269" class="step-body">Return response to user.</text>
+    <text x="1225" y="308" font-size="10" fill="#1e293b" font-weight="700" letter-spacing="1">HANDLED BY</text>
+    <text x="1225" y="323" font-size="11" fill="#334155" font-style="italic">Audit Logger (INSERT only)</text>
+  </g>
+
+  <!-- ═════════ SECTION 2: FOUR CORE FLOWS ═════════ -->
+  <text x="60" y="720" class="section-hdr">Four Core Flows, One System</text>
+  <text x="60" y="743" class="section-sub">Each flow solves a different user intent — but they share the same building blocks</text>
+
+  <g transform="translate(60, 765)">
+    <!-- FLOW 1: FAQ Answer -->
+    <rect x="0" y="0" width="370" height="310" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="0" width="370" height="44" rx="12" fill="#4f46e5"/>
+    <text x="20" y="29" class="card-title">Flow 1 — FAQ Answer</text>
+
+    <text x="20" y="70" font-size="12" fill="#4f46e5" font-weight="700" letter-spacing="1">TRIGGER</text>
+    <text x="20" y="88" font-size="12" fill="#334155" font-style="italic">"Where is the IT Helpdesk Booth?"</text>
+
+    <text x="20" y="118" font-size="12" fill="#4f46e5" font-weight="700" letter-spacing="1">FLOW</text>
+    <text x="20" y="138" font-size="11.5" fill="#334155">① Embed question</text>
+    <text x="20" y="156" font-size="11.5" fill="#334155">② Search top-5 chunks</text>
+    <text x="20" y="174" font-size="11.5" fill="#334155">③ Confidence = HIGH</text>
+    <text x="20" y="192" font-size="11.5" fill="#334155">④ Claude writes answer from context</text>
+    <text x="20" y="210" font-size="11.5" fill="#334155">⑤ Close session as RESOLVED</text>
+    <text x="20" y="228" font-size="11.5" fill="#334155">⑥ Show rating prompt</text>
+
+    <text x="20" y="258" font-size="12" fill="#4f46e5" font-weight="700" letter-spacing="1">TIME</text>
+    <text x="20" y="278" font-size="13" fill="#10b981" font-weight="700">~2 seconds · zero humans involved</text>
+
+    <!-- FLOW 2: Troubleshooting -->
+    <rect x="390" y="0" width="370" height="310" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="390" y="0" width="370" height="44" rx="12" fill="#10b981"/>
+    <text x="410" y="29" class="card-title">Flow 2 — Troubleshooting</text>
+
+    <text x="410" y="70" font-size="12" fill="#10b981" font-weight="700" letter-spacing="1">TRIGGER</text>
+    <text x="410" y="88" font-size="12" fill="#334155" font-style="italic">"My laptop won't turn on"</text>
+
+    <text x="410" y="118" font-size="12" fill="#10b981" font-weight="700" letter-spacing="1">FLOW</text>
+    <text x="410" y="138" font-size="11.5" fill="#334155">① Match to troubleshooting article</text>
+    <text x="410" y="156" font-size="11.5" fill="#334155">② Flip session → TROUBLESHOOTING</text>
+    <text x="410" y="174" font-size="11.5" fill="#334155">③ Send Step 1 + [Yes] [No] buttons</text>
+    <text x="410" y="192" font-size="11.5" fill="#334155">④ On Yes → close, RESOLVED</text>
+    <text x="410" y="210" font-size="11.5" fill="#334155">⑤ On No → advance to Step 2</text>
+    <text x="410" y="228" font-size="11.5" fill="#334155">⑥ All steps failed → ESCALATE</text>
+
+    <text x="410" y="258" font-size="12" fill="#10b981" font-weight="700" letter-spacing="1">STATE MACHINE</text>
+    <text x="410" y="278" font-size="13" fill="#10b981" font-weight="700">User can pause and resume mid-flow</text>
+
+    <!-- FLOW 3: Tool Execution -->
+    <rect x="780" y="0" width="370" height="310" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="780" y="0" width="370" height="44" rx="12" fill="#f59e0b"/>
+    <text x="800" y="29" class="card-title">Flow 3 — Tool / Action</text>
+
+    <text x="800" y="70" font-size="12" fill="#f59e0b" font-weight="700" letter-spacing="1">TRIGGER</text>
+    <text x="800" y="88" font-size="12" fill="#334155" font-style="italic">"I need VPN for the week"</text>
+
+    <text x="800" y="118" font-size="12" fill="#f59e0b" font-weight="700" letter-spacing="1">FLOW</text>
+    <text x="800" y="138" font-size="11.5" fill="#334155">① Claude decides: call provision_vpn</text>
+    <text x="800" y="156" font-size="11.5" fill="#334155">② Eligibility check (full-time? ✓)</text>
+    <text x="800" y="174" font-size="11.5" fill="#334155">③ Approval required → AccessRequest</text>
+    <text x="800" y="192" font-size="11.5" fill="#334155">④ Notify manager</text>
+    <text x="800" y="210" font-size="11.5" fill="#334155">⑤ Manager approves in queue</text>
+    <text x="800" y="228" font-size="11.5" fill="#334155">⑥ External API called, VPN provisioned</text>
+
+    <text x="800" y="258" font-size="12" fill="#f59e0b" font-weight="700" letter-spacing="1">AGENTIC LOOP</text>
+    <text x="800" y="278" font-size="13" fill="#10b981" font-weight="700">Zero code for new tools</text>
+
+    <!-- FLOW 4: Escalation -->
+    <rect x="1170" y="0" width="370" height="310" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1170" y="0" width="370" height="44" rx="12" fill="#ef4444"/>
+    <text x="1190" y="29" class="card-title">Flow 4 — Escalation</text>
+
+    <text x="1190" y="70" font-size="12" fill="#ef4444" font-weight="700" letter-spacing="1">TRIGGER</text>
+    <text x="1190" y="88" font-size="12" fill="#334155" font-style="italic">No match OR all steps failed</text>
+
+    <text x="1190" y="118" font-size="12" fill="#ef4444" font-weight="700" letter-spacing="1">FLOW</text>
+    <text x="1190" y="138" font-size="11.5" fill="#334155">① Package context (query + tried)</text>
+    <text x="1190" y="156" font-size="11.5" fill="#334155">② Create Escalation record</text>
+    <text x="1190" y="174" font-size="11.5" fill="#334155">③ SLA deadline = now + 4h</text>
+    <text x="1190" y="192" font-size="11.5" fill="#334155">④ Support agent sees it in queue</text>
+    <text x="1190" y="210" font-size="11.5" fill="#334155">⑤ Resolves with notes</text>
+    <text x="1190" y="228" font-size="11.5" fill="#334155">⑥ SLA monitor watches the clock</text>
+
+    <text x="1190" y="258" font-size="12" fill="#ef4444" font-weight="700" letter-spacing="1">SAFETY NET</text>
+    <text x="1190" y="278" font-size="13" fill="#10b981" font-weight="700">User never asked to repeat</text>
+  </g>
+
+  <!-- ═════════ SECTION 3: CONTROL GATES ═════════ -->
+  <text x="60" y="1140" class="section-hdr">Control Gates — What Keeps It Safe</text>
+  <text x="60" y="1163" class="section-sub">Every risky action passes through at least one gate before it executes</text>
+
+  <g transform="translate(60, 1185)">
+    <!-- Gate visual - horizontal pipeline -->
+    <rect x="0" y="0" width="1480" height="210" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+
+    <!-- Pipeline stages -->
+    <rect x="20" y="55" width="220" height="100" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="130" y="85" font-size="13" font-weight="700" fill="#4338ca" text-anchor="middle">GATE 1</text>
+    <text x="130" y="105" font-size="12" font-weight="600" fill="#1e1b4b" text-anchor="middle">JWT Authentication</text>
+    <text x="130" y="125" font-size="10.5" fill="#4c1d95" text-anchor="middle">Is this request from a</text>
+    <text x="130" y="140" font-size="10.5" fill="#4c1d95" text-anchor="middle">logged-in, active user?</text>
+
+    <line x1="245" y1="105" x2="275" y2="105" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="285" y="55" width="220" height="100" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+    <text x="395" y="85" font-size="13" font-weight="700" fill="#0e7490" text-anchor="middle">GATE 2</text>
+    <text x="395" y="105" font-size="12" font-weight="600" fill="#164e63" text-anchor="middle">Role (RBAC)</text>
+    <text x="395" y="125" font-size="10.5" fill="#155e75" text-anchor="middle">Does this role have</text>
+    <text x="395" y="140" font-size="10.5" fill="#155e75" text-anchor="middle">permission to do this?</text>
+
+    <line x1="510" y1="105" x2="540" y2="105" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="550" y="55" width="220" height="100" rx="10" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
+    <text x="660" y="85" font-size="13" font-weight="700" fill="#047857" text-anchor="middle">GATE 3</text>
+    <text x="660" y="105" font-size="12" font-weight="600" fill="#064e3b" text-anchor="middle">Eligibility</text>
+    <text x="660" y="125" font-size="10.5" fill="#065f46" text-anchor="middle">Does this specific user</text>
+    <text x="660" y="140" font-size="10.5" fill="#065f46" text-anchor="middle">match the rules? (not intern, etc.)</text>
+
+    <line x1="775" y1="105" x2="805" y2="105" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="815" y="55" width="220" height="100" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+    <text x="925" y="85" font-size="13" font-weight="700" fill="#b45309" text-anchor="middle">GATE 4</text>
+    <text x="925" y="105" font-size="12" font-weight="600" fill="#78350f" text-anchor="middle">Approval</text>
+    <text x="925" y="125" font-size="10.5" fill="#92400e" text-anchor="middle">Low = auto, Med = manager,</text>
+    <text x="925" y="140" font-size="10.5" fill="#92400e" text-anchor="middle">High = dual approval</text>
+
+    <line x1="1040" y1="105" x2="1070" y2="105" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="1080" y="55" width="220" height="100" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+    <text x="1190" y="85" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">GATE 5</text>
+    <text x="1190" y="105" font-size="12" font-weight="600" fill="#7f1d1d" text-anchor="middle">Self-Approval Check</text>
+    <text x="1190" y="125" font-size="10.5" fill="#991b1b" text-anchor="middle">Approver ≠ author</text>
+    <text x="1190" y="140" font-size="10.5" fill="#991b1b" text-anchor="middle">(even for same person)</text>
+
+    <line x1="1305" y1="105" x2="1335" y2="105" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="1345" y="55" width="120" height="100" rx="10" fill="#1e293b" stroke="#1e293b" stroke-width="2"/>
+    <text x="1405" y="95" font-size="13" font-weight="700" fill="#10b981" text-anchor="middle">EXECUTE</text>
+    <text x="1405" y="115" font-size="11" fill="#cbd5e1" text-anchor="middle">Action runs</text>
+    <text x="1405" y="130" font-size="11" fill="#cbd5e1" text-anchor="middle">Audit logged</text>
+
+    <!-- Label -->
+    <text x="20" y="30" font-size="13" font-weight="700" fill="#334155" letter-spacing="1">THE 5-GATE PIPELINE</text>
+    <text x="20" y="185" font-size="11" fill="#64748b" font-style="italic">A failure at any gate stops the action and returns a clean error. Nothing risky ever slips through.</text>
+  </g>
+
+  <!-- ═════════ SECTION 4: BRAIN COMPONENTS ═════════ -->
+  <text x="60" y="1445" class="section-hdr">The Brain's Parts</text>
+  <text x="60" y="1468" class="section-sub">Eight specialist services — each does one thing well</text>
+
+  <g transform="translate(60, 1490)">
+    <!-- Components -->
+    <rect x="0" y="0" width="360" height="130" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="0" width="6" height="130" fill="#4f46e5"/>
+    <text x="22" y="28" font-size="14" font-weight="700" fill="#0f172a">Orchestrator</text>
+    <text x="22" y="52" font-size="11.5" fill="#475569">The conductor. Decides what to do with</text>
+    <text x="22" y="69" font-size="11.5" fill="#475569">every message. Runs the agentic loop.</text>
+    <text x="22" y="102" font-size="10" fill="#4f46e5" font-weight="700" letter-spacing="1">WHEN TO THINK ABOUT IT</text>
+    <text x="22" y="118" font-size="11" fill="#64748b" font-style="italic">Any time user sends a message</text>
+
+    <rect x="380" y="0" width="360" height="130" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="380" y="0" width="6" height="130" fill="#8b5cf6"/>
+    <text x="402" y="28" font-size="14" font-weight="700" fill="#0f172a">Knowledge Engine</text>
+    <text x="402" y="52" font-size="11.5" fill="#475569">Given a question, finds the 5 most</text>
+    <text x="402" y="69" font-size="11.5" fill="#475569">similar pieces of content from the KB.</text>
+    <text x="402" y="102" font-size="10" fill="#8b5cf6" font-weight="700" letter-spacing="1">POWERED BY</text>
+    <text x="402" y="118" font-size="11" fill="#64748b" font-style="italic">pgvector + cosine similarity</text>
+
+    <rect x="760" y="0" width="360" height="130" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="760" y="0" width="6" height="130" fill="#db2777"/>
+    <text x="782" y="28" font-size="14" font-weight="700" fill="#0f172a">Embedding Service</text>
+    <text x="782" y="52" font-size="11.5" fill="#475569">Turns text into a 1024-number</text>
+    <text x="782" y="69" font-size="11.5" fill="#475569">fingerprint of its meaning.</text>
+    <text x="782" y="102" font-size="10" fill="#db2777" font-weight="700" letter-spacing="1">POWERED BY</text>
+    <text x="782" y="118" font-size="11" fill="#64748b" font-style="italic">Voyage AI voyage-3 + retry</text>
+
+    <rect x="1140" y="0" width="400" height="130" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1140" y="0" width="6" height="130" fill="#f59e0b"/>
+    <text x="1162" y="28" font-size="14" font-weight="700" fill="#0f172a">Session Manager</text>
+    <text x="1162" y="52" font-size="11.5" fill="#475569">Tracks conversation state. Which step</text>
+    <text x="1162" y="69" font-size="11.5" fill="#475569">are we on? Can user resume later?</text>
+    <text x="1162" y="102" font-size="10" fill="#f59e0b" font-weight="700" letter-spacing="1">PATTERN</text>
+    <text x="1162" y="118" font-size="11" fill="#64748b" font-style="italic">State machine — ACTIVE → TROUBLESHOOTING → ...</text>
+
+    <!-- Row 2 -->
+    <rect x="0" y="150" width="360" height="130" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="150" width="6" height="130" fill="#0891b2"/>
+    <text x="22" y="178" font-size="14" font-weight="700" fill="#0f172a">Tool Runner</text>
+    <text x="22" y="202" font-size="11.5" fill="#475569">Calls external APIs safely. Runs</text>
+    <text x="22" y="219" font-size="11.5" fill="#475569">eligibility + approval checks first.</text>
+    <text x="22" y="252" font-size="10" fill="#0891b2" font-weight="700" letter-spacing="1">CATCHES ERRORS</text>
+    <text x="22" y="268" font-size="11" fill="#64748b" font-style="italic">EligibilityError · ApprovalRequired</text>
+
+    <rect x="380" y="150" width="360" height="130" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="380" y="150" width="6" height="130" fill="#7c3aed"/>
+    <text x="402" y="178" font-size="14" font-weight="700" fill="#0f172a">Document Ingestion</text>
+    <text x="402" y="202" font-size="11.5" fill="#475569">Parses PDF / Word / Excel / PPT,</text>
+    <text x="402" y="219" font-size="11.5" fill="#475569">chunks, embeds, stores for search.</text>
+    <text x="402" y="252" font-size="10" fill="#7c3aed" font-weight="700" letter-spacing="1">NEEDS</text>
+    <text x="402" y="268" font-size="11" fill="#64748b" font-style="italic">Ops Lead approval before going live</text>
+
+    <rect x="760" y="150" width="360" height="130" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="760" y="150" width="6" height="130" fill="#374151"/>
+    <text x="782" y="178" font-size="14" font-weight="700" fill="#0f172a">Audit Logger</text>
+    <text x="782" y="202" font-size="11.5" fill="#475569">Writes every event to the append-only</text>
+    <text x="782" y="219" font-size="11.5" fill="#475569">log. Cannot be altered after creation.</text>
+    <text x="782" y="252" font-size="10" fill="#374151" font-weight="700" letter-spacing="1">DB PERMISSION</text>
+    <text x="782" y="268" font-size="11" fill="#64748b" font-style="italic">INSERT only — no UPDATE, no DELETE</text>
+
+    <rect x="1140" y="150" width="400" height="130" rx="10" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1140" y="150" width="6" height="130" fill="#ef4444"/>
+    <text x="1162" y="178" font-size="14" font-weight="700" fill="#0f172a">SLA Monitor (Background)</text>
+    <text x="1162" y="202" font-size="11.5" fill="#475569">Wakes every 5 minutes. Flips stale</text>
+    <text x="1162" y="219" font-size="11.5" fill="#475569">escalations to SLA_BREACHED + alerts.</text>
+    <text x="1162" y="252" font-size="10" fill="#ef4444" font-weight="700" letter-spacing="1">WHY SEPARATE</text>
+    <text x="1162" y="268" font-size="11" fill="#64748b" font-style="italic">Active not passive — nothing slips by</text>
+  </g>
+
+  <!-- ═════════ SECTION 5: WHAT MAKES IT SELF-IMPROVING ═════════ -->
+  <text x="60" y="1840" class="section-hdr">How the System Improves Itself</text>
+  <text x="60" y="1863" class="section-sub">The feedback loop that compounds over time</text>
+
+  <g transform="translate(60, 1885)">
+    <rect x="0" y="0" width="1480" height="170" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+
+    <!-- Loop stages -->
+    <rect x="30" y="30" width="220" height="110" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+    <text x="140" y="60" font-size="13" font-weight="700" fill="#991b1b" text-anchor="middle">1. Gap Detected</text>
+    <text x="140" y="85" font-size="11" fill="#7f1d1d" text-anchor="middle">Query with NO match</text>
+    <text x="140" y="102" font-size="11" fill="#7f1d1d" text-anchor="middle">→ logged to gap_log</text>
+    <text x="140" y="124" font-size="10" fill="#991b1b" text-anchor="middle" font-style="italic">"How do I request Tableau?"</text>
+
+    <line x1="260" y1="85" x2="285" y2="85" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+
+    <rect x="295" y="30" width="220" height="110" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+    <text x="405" y="60" font-size="13" font-weight="700" fill="#b45309" text-anchor="middle">2. Surface in Dashboard</text>
+    <text x="405" y="85" font-size="11" fill="#78350f" text-anchor="middle">Content Owner sees it</text>
+    <text x="405" y="102" font-size="11" fill="#78350f" text-anchor="middle">with frequency count</text>
+    <text x="405" y="124" font-size="10" fill="#b45309" text-anchor="middle" font-style="italic">"Asked 7× this week"</text>
+
+    <line x1="525" y1="85" x2="550" y2="85" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+
+    <rect x="560" y="30" width="220" height="110" rx="10" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
+    <text x="670" y="60" font-size="13" font-weight="700" fill="#047857" text-anchor="middle">3. Action Taken</text>
+    <text x="670" y="85" font-size="11" fill="#065f46" text-anchor="middle">Author drafts article OR</text>
+    <text x="670" y="102" font-size="11" fill="#065f46" text-anchor="middle">Engineer builds tool</text>
+    <text x="670" y="124" font-size="10" fill="#047857" text-anchor="middle" font-style="italic">One click from the gap entry</text>
+
+    <line x1="790" y1="85" x2="815" y2="85" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+
+    <rect x="825" y="30" width="220" height="110" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+    <text x="935" y="60" font-size="13" font-weight="700" fill="#0e7490" text-anchor="middle">4. Review &amp; Approve</text>
+    <text x="935" y="85" font-size="11" fill="#164e63" text-anchor="middle">Ops Lead approves</text>
+    <text x="935" y="102" font-size="11" fill="#164e63" text-anchor="middle">→ goes live</text>
+    <text x="935" y="124" font-size="10" fill="#0e7490" text-anchor="middle" font-style="italic">Same workflow for content + tools</text>
+
+    <line x1="1055" y1="85" x2="1080" y2="85" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+
+    <rect x="1090" y="30" width="360" height="110" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="1270" y="60" font-size="13" font-weight="700" fill="#4338ca" text-anchor="middle">5. Auto-Answered Next Time</text>
+    <text x="1270" y="85" font-size="11" fill="#1e1b4b" text-anchor="middle">The next user who asks the same question</text>
+    <text x="1270" y="102" font-size="11" fill="#1e1b4b" text-anchor="middle">gets an instant answer. Gap closed permanently.</text>
+    <text x="1270" y="124" font-size="10" fill="#4338ca" text-anchor="middle" font-style="italic">Escalation rate drops week over week</text>
+  </g>
+
+  <!-- Footer -->
+  <rect x="0" y="2140" width="1600" height="60" fill="#1e293b"/>
+  <text x="60" y="2170" font-size="13" fill="#94a3b8">IT Help Desk Agent · Low-Level Design (Overview) · AG-IT-0426-001 · V1</text>
+  <text x="60" y="2188" font-size="11" fill="#64748b">Companion to HLD Overview — focused on internal flows, patterns, and components</text>
+  <text x="1540" y="2180" font-size="11" fill="#64748b" text-anchor="end">Page 2 of 2</text>
+</svg>

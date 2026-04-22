@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "1.2.0",
+  "id": "e0330935-da28-42cb-96d3-c28c55d97619",
+  "packageName": "com.centific.ithelpdesk.riya",
+  "developer": {
+    "name": "Centific IT",
+    "websiteUrl": "https://centific.com",
+    "privacyUrl": "https://centific.com/privacy",
+    "termsOfUseUrl": "https://centific.com/terms"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "Riya - IT Support",
+    "full": "Riya Sharma, your IT Help Desk specialist"
+  },
+  "description": {
+    "short": "Hi, I'm Riya from IT. Ping me with any IT question — I'll help.",
+    "full": "Hi, I'm Riya Sharma, your AI-powered IT Support specialist. Ask me anything: Wi-Fi setup, VPN access, password resets, software installs, or troubleshooting. I'll walk you through step-by-step, grant access when approved, and loop in a human if I can't help. Available 24/7."
+  },
+  "accentColor": "#8b5cf6",
+  "bots": [
+    {
+      "botId": "e0330935-da28-42cb-96d3-c28c55d97619",
+      "scopes": ["personal"],
+      "supportsFiles": false,
+      "supportsCalling": true,
+      "supportsVideo": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["personal"],
+          "commands": [
+            { "title": "Help me", "description": "See what I can help with" },
+            { "title": "Connect to Wi-Fi", "description": "Office Wi-Fi setup" },
+            { "title": "My laptop won't turn on", "description": "Hardware troubleshooting" },
+            { "title": "I need VPN access", "description": "Request VPN access for remote work" },
+            { "title": "Reset my password", "description": "Password recovery steps" }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": ["identity", "messageTeamMembers"],
+  "devicePermissions": ["media"],
+  "validDomains": ["*.ngrok-free.dev"]
+}

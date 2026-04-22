@@ -1,0 +1,120 @@
+# ── Secrets (NEVER commit these) ──────────────────────────────────────────────
+.env
+.env.local
+.env.teams
+.env.*.local
+*.pem
+*.pfx
+*.p12
+*.key
+
+# ── Python / backend ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.dmypy.json
+.pyre/
+.ruff_cache/
+
+# ── Node / frontend ───────────────────────────────────────────────────────────
+node_modules/
+dist/
+.vite/
+.next/
+.nuxt/
+.parcel-cache/
+.svelte-kit/
+.turbo/
+.cache/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── .NET / calling-bot ────────────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+publish/
+*.pdb
+*.dll
+*.exe
+.vs/
+# Exception: allow initial csproj files
+!**/bin/.gitkeep
+riya-calling-bot.zip
+*.zip
+
+# ── IDE / editor ──────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Azure / deployment ────────────────────────────────────────────────────────
+.azure/
+*.publishsettings
+*.PublishSettings
+appservice-logs/
+appservice-logs-*.zip
+
+# ── Databases ─────────────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Media / runtime artifacts ─────────────────────────────────────────────────
+calling-bot/RiyaCallingBot/wwwroot/media/*.wav
+uploads/
+tmp/
+
+# ── OS junk ───────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ── Claude / agent runtime state ──────────────────────────────────────────────
+.claude/
+memory/

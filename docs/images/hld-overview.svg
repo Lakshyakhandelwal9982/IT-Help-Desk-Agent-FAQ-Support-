@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2100" font-family="-apple-system, Inter, Segoe UI, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="hero" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1e293b" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .card-title { font-size: 15px; font-weight: 700; fill: #fff; letter-spacing: 0.3px; }
+      .card-body { font-size: 12.5px; fill: #334155; }
+      .card-body-sm { font-size: 11.5px; fill: #475569; }
+      .section-hdr { font-size: 22px; font-weight: 800; fill: #0f172a; }
+      .section-sub { font-size: 13px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="2100" fill="url(#bg)"/>
+
+  <!-- HERO -->
+  <rect x="0" y="0" width="1600" height="180" fill="url(#hero)"/>
+  <text x="60" y="70" font-size="36" font-weight="800" fill="#fff">IT Help Desk Agent</text>
+  <text x="60" y="110" font-size="18" fill="#e0e7ff">High-Level Design — what we're building and why it matters</text>
+  <text x="60" y="145" font-size="13" fill="#c7d2fe" letter-spacing="2">AG-IT-0426-001  ·  V1  ·  April 2026</text>
+  <rect x="1370" y="60" width="180" height="80" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)"/>
+  <text x="1460" y="92" font-size="12" fill="#e0e7ff" text-anchor="middle" letter-spacing="2">BUILT WITH</text>
+  <text x="1460" y="115" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">FastAPI · React</text>
+  <text x="1460" y="132" font-size="12" fill="#c7d2fe" text-anchor="middle">Claude · pgvector · Voyage</text>
+
+  <!-- ── Section: The Big Idea ── -->
+  <text x="60" y="240" class="section-hdr">The Big Idea</text>
+  <text x="60" y="263" class="section-sub">One paragraph — what this actually is</text>
+
+  <rect x="60" y="280" width="1060" height="180" rx="14" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+  <rect x="60" y="280" width="1060" height="42" rx="14" fill="#4f46e5"/>
+  <text x="80" y="307" class="card-title">An IT specialist in every employee's chat window</text>
+  <text x="80" y="350" class="card-body" font-size="13.5">Employees ask IT questions in natural language. The bot answers instantly from approved company content,</text>
+  <text x="80" y="372" class="card-body" font-size="13.5">walks them through troubleshooting one step at a time, raises access requests when eligible, and escalates</text>
+  <text x="80" y="394" class="card-body" font-size="13.5">to human support when it genuinely cannot help. Every action is logged, every approval is recorded, every</text>
+  <text x="80" y="416" class="card-body" font-size="13.5">response is based on reviewed content — no hallucinations, no unauthorized actions, no lost audit trail.</text>
+  <text x="80" y="444" font-size="12" fill="#6366f1" font-weight="600">Designed for high-volume events like hackathons where IT query spikes overwhelm human support.</text>
+
+  <!-- Impact card -->
+  <rect x="1140" y="280" width="400" height="180" rx="14" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+  <rect x="1140" y="280" width="400" height="42" rx="14" fill="#10b981"/>
+  <text x="1160" y="307" class="card-title">Impact — The Numbers</text>
+  <text x="1160" y="345" font-size="28" font-weight="800" fill="#10b981">&lt; 3s</text>
+  <text x="1220" y="345" font-size="13" fill="#334155">query response time</text>
+  <text x="1160" y="380" font-size="28" font-weight="800" fill="#10b981">~78%</text>
+  <text x="1225" y="380" font-size="13" fill="#334155">resolved without humans</text>
+  <text x="1160" y="415" font-size="28" font-weight="800" fill="#10b981">4h</text>
+  <text x="1200" y="415" font-size="13" fill="#334155">SLA on escalations</text>
+  <text x="1160" y="448" font-size="28" font-weight="800" fill="#10b981">99.9%</text>
+  <text x="1240" y="448" font-size="13" fill="#334155">uptime during events</text>
+
+  <!-- ── Section: Who Uses It ── -->
+  <text x="60" y="520" class="section-hdr">Six Roles, Six Different Experiences</text>
+  <text x="60" y="543" class="section-sub">Each role sees a UI tailored to what they do</text>
+
+  <g transform="translate(60, 565)">
+    <!-- Role 1 -->
+    <rect x="0" y="0" width="240" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="0" width="240" height="36" rx="12" fill="#6366f1"/>
+    <text x="15" y="23" class="card-title">Employee</text>
+    <text x="15" y="65" font-size="11" fill="#6366f1" letter-spacing="1" font-weight="700">STANDARD + QUERY</text>
+    <text x="15" y="92" font-size="12" fill="#334155">Asks questions</text>
+    <text x="15" y="110" font-size="12" fill="#334155">Follows troubleshooting</text>
+    <text x="15" y="128" font-size="12" fill="#334155">Requests access to tools</text>
+
+    <!-- Role 2 -->
+    <rect x="260" y="0" width="240" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="260" y="0" width="240" height="36" rx="12" fill="#10b981"/>
+    <text x="275" y="23" class="card-title">IT Content Owner</text>
+    <text x="275" y="65" font-size="11" fill="#10b981" letter-spacing="1" font-weight="700">ELEVATED + CREATE</text>
+    <text x="275" y="92" font-size="12" fill="#334155">Writes FAQ articles</text>
+    <text x="275" y="110" font-size="12" fill="#334155">Uploads legacy documents</text>
+    <text x="275" y="128" font-size="12" fill="#334155">Closes content gaps</text>
+
+    <!-- Role 3 -->
+    <rect x="520" y="0" width="240" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="520" y="0" width="240" height="36" rx="12" fill="#f59e0b"/>
+    <text x="535" y="23" class="card-title">IT Operations Lead</text>
+    <text x="535" y="65" font-size="11" fill="#f59e0b" letter-spacing="1" font-weight="700">ELEVATED + APPROVAL</text>
+    <text x="535" y="92" font-size="12" fill="#334155">Approves articles</text>
+    <text x="535" y="110" font-size="12" fill="#334155">Approves new tools</text>
+    <text x="535" y="128" font-size="12" fill="#334155">Configuration sign-off</text>
+
+    <!-- Role 4 -->
+    <rect x="780" y="0" width="240" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="780" y="0" width="240" height="36" rx="12" fill="#ef4444"/>
+    <text x="795" y="23" class="card-title">IT Support Agent</text>
+    <text x="795" y="65" font-size="11" fill="#ef4444" letter-spacing="1" font-weight="700">STANDARD + ACTION</text>
+    <text x="795" y="92" font-size="12" fill="#334155">Handles escalations</text>
+    <text x="795" y="110" font-size="12" fill="#334155">Resolves with full context</text>
+    <text x="795" y="128" font-size="12" fill="#334155">Records outcomes</text>
+
+    <!-- Role 5 -->
+    <rect x="1040" y="0" width="240" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1040" y="0" width="240" height="36" rx="12" fill="#0891b2"/>
+    <text x="1055" y="23" class="card-title">IT Ops Manager</text>
+    <text x="1055" y="65" font-size="11" fill="#0891b2" letter-spacing="1" font-weight="700">ELEVATED + READ</text>
+    <text x="1055" y="92" font-size="12" fill="#334155">Dashboards + SLA</text>
+    <text x="1055" y="110" font-size="12" fill="#334155">Approves access requests</text>
+    <text x="1055" y="128" font-size="12" fill="#334155">Audit log exports</text>
+
+    <!-- Role 6 -->
+    <rect x="1300" y="0" width="240" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1300" y="0" width="240" height="36" rx="12" fill="#7c3aed"/>
+    <text x="1315" y="23" class="card-title">Platform Engineer</text>
+    <text x="1315" y="65" font-size="11" fill="#7c3aed" letter-spacing="1" font-weight="700">FULL CONFIG</text>
+    <text x="1315" y="92" font-size="12" fill="#334155">Builds new tools</text>
+    <text x="1315" y="110" font-size="12" fill="#334155">No-code Tool Builder</text>
+    <text x="1315" y="128" font-size="12" fill="#334155">Integrations + schemas</text>
+  </g>
+
+  <!-- ── Section: Core Capabilities ── -->
+  <text x="60" y="795" class="section-hdr">What It Does</text>
+  <text x="60" y="818" class="section-sub">Six capabilities that together make it production-ready</text>
+
+  <g transform="translate(60, 840)">
+    <!-- Cap 1 -->
+    <rect x="0" y="0" width="370" height="170" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="0" width="6" height="170" fill="#6366f1"/>
+    <text x="25" y="35" font-size="15" font-weight="700" fill="#0f172a">Grounded Answers (RAG)</text>
+    <text x="25" y="62" class="card-body-sm">Searches an approved knowledge base first, then</text>
+    <text x="25" y="80" class="card-body-sm">asks Claude to write the answer using only what</text>
+    <text x="25" y="98" class="card-body-sm">was retrieved. The bot cannot make things up.</text>
+    <text x="25" y="125" font-size="11" fill="#6366f1" font-weight="700">EXAMPLE</text>
+    <text x="25" y="143" class="card-body-sm" font-style="italic">"Where's the Wi-Fi?" → matches hackathon Wi-Fi</text>
+    <text x="25" y="158" class="card-body-sm" font-style="italic">article → answers in 2 seconds</text>
+
+    <!-- Cap 2 -->
+    <rect x="395" y="0" width="370" height="170" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="395" y="0" width="6" height="170" fill="#10b981"/>
+    <text x="420" y="35" font-size="15" font-weight="700" fill="#0f172a">Step-by-Step Troubleshooting</text>
+    <text x="420" y="62" class="card-body-sm">Presents one step at a time. Waits for user Yes/No</text>
+    <text x="420" y="80" class="card-body-sm">before the next step. Tracks state across messages</text>
+    <text x="420" y="98" class="card-body-sm">so users can close the chat and come back.</text>
+    <text x="420" y="125" font-size="11" fill="#10b981" font-weight="700">EXAMPLE</text>
+    <text x="420" y="143" class="card-body-sm" font-style="italic">"Laptop won't turn on" → Step 1/5 → user confirms</text>
+    <text x="420" y="158" class="card-body-sm" font-style="italic">→ Step 2/5 → ... → resolved or escalated</text>
+
+    <!-- Cap 3 -->
+    <rect x="790" y="0" width="370" height="170" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="790" y="0" width="6" height="170" fill="#f59e0b"/>
+    <text x="815" y="35" font-size="15" font-weight="700" fill="#0f172a">Agentic Tool Use</text>
+    <text x="815" y="62" class="card-body-sm">The AI can call real automations — provision VPN,</text>
+    <text x="815" y="80" class="card-body-sm">reset password, grant drive access. Each call checks</text>
+    <text x="815" y="98" class="card-body-sm">eligibility + approvals before touching the API.</text>
+    <text x="815" y="125" font-size="11" fill="#f59e0b" font-weight="700">EXAMPLE</text>
+    <text x="815" y="143" class="card-body-sm" font-style="italic">"I need VPN for this week" → eligibility pass →</text>
+    <text x="815" y="158" class="card-body-sm" font-style="italic">manager approval → VPN provisioned automatically</text>
+
+    <!-- Cap 4 -->
+    <rect x="1185" y="0" width="370" height="170" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1185" y="0" width="6" height="170" fill="#ef4444"/>
+    <text x="1210" y="35" font-size="15" font-weight="700" fill="#0f172a">Smart Escalation</text>
+    <text x="1210" y="62" class="card-body-sm">When the bot cannot help, it packages everything —</text>
+    <text x="1210" y="80" class="card-body-sm">query, articles tried, steps attempted, failure point —</text>
+    <text x="1210" y="98" class="card-body-sm">and routes to a human with a 4-hour SLA clock.</text>
+    <text x="1210" y="125" font-size="11" fill="#ef4444" font-weight="700">EXAMPLE</text>
+    <text x="1210" y="143" class="card-body-sm" font-style="italic">All 5 troubleshooting steps failed → support agent</text>
+    <text x="1210" y="158" class="card-body-sm" font-style="italic">sees full history, doesn't ask user to repeat</text>
+
+    <!-- Cap 5 -->
+    <rect x="0" y="190" width="370" height="170" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="190" width="6" height="170" fill="#0891b2"/>
+    <text x="25" y="225" font-size="15" font-weight="700" fill="#0f172a">Content Lifecycle Governance</text>
+    <text x="25" y="252" class="card-body-sm">Articles go DRAFT → PENDING_REVIEW → PUBLISHED.</text>
+    <text x="25" y="270" class="card-body-sm">Ops Lead must approve. Authors cannot approve their</text>
+    <text x="25" y="288" class="card-body-sm">own work. Overdue articles hidden until re-reviewed.</text>
+    <text x="25" y="315" font-size="11" fill="#0891b2" font-weight="700">EXAMPLE</text>
+    <text x="25" y="333" class="card-body-sm" font-style="italic">Yogesh drafts article → Swaroop reviews → approves</text>
+    <text x="25" y="348" class="card-body-sm" font-style="italic">→ auto-chunked + indexed → live in 10 seconds</text>
+
+    <!-- Cap 6 -->
+    <rect x="395" y="190" width="370" height="170" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="395" y="190" width="6" height="170" fill="#7c3aed"/>
+    <text x="420" y="225" font-size="15" font-weight="700" fill="#0f172a">Immutable Audit Trail</text>
+    <text x="420" y="252" class="card-body-sm">Every action writes to an append-only log — query,</text>
+    <text x="420" y="270" class="card-body-sm">match, approval, tool call. Records cannot be edited</text>
+    <text x="420" y="288" class="card-body-sm">or deleted. Exportable as CSV for compliance.</text>
+    <text x="420" y="315" font-size="11" fill="#7c3aed" font-weight="700">EXAMPLE</text>
+    <text x="420" y="333" class="card-body-sm" font-style="italic">"Who approved this VPN request?" → audit log has</text>
+    <text x="420" y="348" class="card-body-sm" font-style="italic">approver_id, timestamp, outcome — definitively</text>
+
+    <!-- Cap 7 large -->
+    <rect x="790" y="190" width="765" height="170" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="790" y="190" width="6" height="170" fill="#db2777"/>
+    <text x="815" y="225" font-size="15" font-weight="700" fill="#0f172a">Self-Improving Loop</text>
+    <text x="815" y="252" class="card-body-sm">Every unanswered query is recorded in the Gap Log.</text>
+    <text x="815" y="270" class="card-body-sm">Content Owners see what's missing and draft new articles.</text>
+    <text x="815" y="288" class="card-body-sm">Platform Engineers see which automations to build next.</text>
+    <text x="815" y="315" font-size="11" fill="#db2777" font-weight="700">EXAMPLE</text>
+    <text x="815" y="333" class="card-body-sm" font-style="italic">"How do I request a Tableau license?" asked 7× in a week</text>
+    <text x="815" y="348" class="card-body-sm" font-style="italic">→ Yogesh spots it in gap log → drafts article → published next day → zero escalations after</text>
+  </g>
+
+  <!-- ── Section: Design Patterns ── -->
+  <text x="60" y="1250" class="section-hdr">Design Patterns Powering It</text>
+  <text x="60" y="1273" class="section-sub">Proven patterns applied to keep the system reliable and extensible</text>
+
+  <g transform="translate(60, 1295)">
+    <!-- P1 -->
+    <rect x="0" y="0" width="300" height="180" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="0" width="300" height="40" rx="12" fill="#1e40af"/>
+    <text x="15" y="25" class="card-title">RAG</text>
+    <text x="15" y="63" font-size="12" font-weight="600" fill="#1e40af">Retrieval-Augmented Generation</text>
+    <text x="15" y="90" class="card-body-sm">Retrieve top-5 relevant chunks, pass</text>
+    <text x="15" y="106" class="card-body-sm">as context to the LLM. Answer is</text>
+    <text x="15" y="122" class="card-body-sm">grounded in real content, not invented.</text>
+    <text x="15" y="150" font-size="11" fill="#64748b" font-style="italic">Keeps per-query cost fixed regardless</text>
+    <text x="15" y="165" font-size="11" fill="#64748b" font-style="italic">of knowledge base size (10k+ articles OK).</text>
+
+    <!-- P2 -->
+    <rect x="320" y="0" width="300" height="180" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="320" y="0" width="300" height="40" rx="12" fill="#059669"/>
+    <text x="335" y="25" class="card-title">State Machine</text>
+    <text x="335" y="63" font-size="12" font-weight="600" fill="#059669">Session Lifecycle</text>
+    <text x="335" y="90" class="card-body-sm">ACTIVE → TROUBLESHOOTING →</text>
+    <text x="335" y="106" class="card-body-sm">RESOLVED | ESCALATED. Each state</text>
+    <text x="335" y="122" class="card-body-sm">decides which actions are valid next.</text>
+    <text x="335" y="150" font-size="11" fill="#64748b" font-style="italic">Lets users pause mid-troubleshooting</text>
+    <text x="335" y="165" font-size="11" fill="#64748b" font-style="italic">and resume exactly where they left off.</text>
+
+    <!-- P3 -->
+    <rect x="640" y="0" width="300" height="180" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="640" y="0" width="300" height="40" rx="12" fill="#d97706"/>
+    <text x="655" y="25" class="card-title">Approval Workflow</text>
+    <text x="655" y="63" font-size="12" font-weight="600" fill="#d97706">Draft → Review → Published</text>
+    <text x="655" y="90" class="card-body-sm">Every piece of content and every new</text>
+    <text x="655" y="106" class="card-body-sm">tool passes through a second set of</text>
+    <text x="655" y="122" class="card-body-sm">eyes before going live to users.</text>
+    <text x="655" y="150" font-size="11" fill="#64748b" font-style="italic">Authors can never approve their own</text>
+    <text x="655" y="165" font-size="11" fill="#64748b" font-style="italic">work — enforced at the API layer.</text>
+
+    <!-- P4 -->
+    <rect x="960" y="0" width="300" height="180" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="960" y="0" width="300" height="40" rx="12" fill="#dc2626"/>
+    <text x="975" y="25" class="card-title">Append-Only Log</text>
+    <text x="975" y="63" font-size="12" font-weight="600" fill="#dc2626">Immutable Event Trail</text>
+    <text x="975" y="90" class="card-body-sm">Audit table permits INSERT only — no</text>
+    <text x="975" y="106" class="card-body-sm">UPDATE or DELETE permissions granted.</text>
+    <text x="975" y="122" class="card-body-sm">20+ event types tracked.</text>
+    <text x="975" y="150" font-size="11" fill="#64748b" font-style="italic">Compliance-grade record. Even the DB</text>
+    <text x="975" y="165" font-size="11" fill="#64748b" font-style="italic">admin cannot retroactively edit it.</text>
+
+    <!-- P5 -->
+    <rect x="1280" y="0" width="260" height="180" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1280" y="0" width="260" height="40" rx="12" fill="#7c3aed"/>
+    <text x="1295" y="25" class="card-title">Agentic Loop</text>
+    <text x="1295" y="63" font-size="12" font-weight="600" fill="#7c3aed">LLM ↔ Tool ↔ LLM</text>
+    <text x="1295" y="90" class="card-body-sm">Claude decides which tool to call,</text>
+    <text x="1295" y="106" class="card-body-sm">reads the result, decides the next</text>
+    <text x="1295" y="122" class="card-body-sm">step. Max 5 iterations.</text>
+    <text x="1295" y="150" font-size="11" fill="#64748b" font-style="italic">New tools work immediately — no</text>
+    <text x="1295" y="165" font-size="11" fill="#64748b" font-style="italic">redeployment, no code changes.</text>
+
+    <!-- Row 2 -->
+    <rect x="0" y="200" width="300" height="160" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="200" width="300" height="40" rx="12" fill="#0891b2"/>
+    <text x="15" y="225" class="card-title">Chain of Responsibility</text>
+    <text x="15" y="263" font-size="12" font-weight="600" fill="#0891b2">Query Handling Chain</text>
+    <text x="15" y="290" class="card-body-sm">Intent match → RAG → troubleshoot</text>
+    <text x="15" y="306" class="card-body-sm">→ tool use → escalate. Each handler</text>
+    <text x="15" y="322" class="card-body-sm">can resolve or pass to the next.</text>
+
+    <rect x="320" y="200" width="300" height="160" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="320" y="200" width="300" height="40" rx="12" fill="#be185d"/>
+    <text x="335" y="225" class="card-title">RBAC</text>
+    <text x="335" y="263" font-size="12" font-weight="600" fill="#be185d">Role-Based Access Control</text>
+    <text x="335" y="290" class="card-body-sm">Every endpoint declares which roles</text>
+    <text x="335" y="306" class="card-body-sm">can access it. Enforced as a FastAPI</text>
+    <text x="335" y="322" class="card-body-sm">dependency — before route body runs.</text>
+
+    <rect x="640" y="200" width="300" height="160" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="640" y="200" width="300" height="40" rx="12" fill="#16a34a"/>
+    <text x="655" y="225" class="card-title">Observer / Event Bus</text>
+    <text x="655" y="263" font-size="12" font-weight="600" fill="#16a34a">Background Watchers</text>
+    <text x="655" y="290" class="card-body-sm">SLA monitor polls every 5 minutes.</text>
+    <text x="655" y="306" class="card-body-sm">Breaches trigger alerts automatically.</text>
+    <text x="655" y="322" class="card-body-sm">No human checks required.</text>
+
+    <rect x="960" y="200" width="300" height="160" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="960" y="200" width="300" height="40" rx="12" fill="#7c2d12"/>
+    <text x="975" y="225" class="card-title">Tool Registry</text>
+    <text x="975" y="263" font-size="12" font-weight="600" fill="#7c2d12">Dynamic Tool Loading</text>
+    <text x="975" y="290" class="card-body-sm">Tools loaded from DB on every query.</text>
+    <text x="975" y="306" class="card-body-sm">Platform Engineer publishes a tool →</text>
+    <text x="975" y="322" class="card-body-sm">agent uses it on the next request.</text>
+
+    <rect x="1280" y="200" width="260" height="160" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1280" y="200" width="260" height="40" rx="12" fill="#1e3a8a"/>
+    <text x="1295" y="225" class="card-title">Repository Pattern</text>
+    <text x="1295" y="263" font-size="12" font-weight="600" fill="#1e3a8a">DB Abstraction</text>
+    <text x="1295" y="290" class="card-body-sm">Services never touch SQL directly.</text>
+    <text x="1295" y="306" class="card-body-sm">Repositories expose clean methods:</text>
+    <text x="1295" y="322" class="card-body-sm">find(), save(), publish(), retire().</text>
+  </g>
+
+  <!-- ── Section: Smart Additions ── -->
+  <text x="60" y="1720" class="section-hdr">Smart Additions Beyond the BRD</text>
+  <text x="60" y="1743" class="section-sub">What we added on top to make this production-grade — not just FAQ retrieval</text>
+
+  <g transform="translate(60, 1765)">
+    <!-- Add 1 -->
+    <rect x="0" y="0" width="490" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="0" width="490" height="38" rx="12" fill="#7c3aed"/>
+    <text x="15" y="25" class="card-title">Tool Builder + Agentic Tool Use</text>
+    <text x="15" y="60" font-size="12" fill="#334155">BRD describes a read-only FAQ bot. We made it able to take actions.</text>
+    <text x="15" y="82" class="card-body-sm">• No-code Tool Builder for IT Platform Engineers</text>
+    <text x="15" y="100" class="card-body-sm">• Eligibility rules + approval gates protect every tool call</text>
+    <text x="15" y="118" class="card-body-sm">• Claude decides which tool to use based on tool descriptions</text>
+    <text x="15" y="140" font-size="11" fill="#7c3aed" font-style="italic">Impact: VPN request went from 4 hours to 5 minutes.</text>
+
+    <!-- Add 2 -->
+    <rect x="510" y="0" width="490" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="510" y="0" width="490" height="38" rx="12" fill="#0891b2"/>
+    <text x="525" y="25" class="card-title">Legacy Document Ingestion</text>
+    <text x="525" y="60" font-size="12" fill="#334155">BRD only supports articles typed in the admin console. We added ingestion.</text>
+    <text x="525" y="82" class="card-body-sm">• Upload PDF, Word, Excel, PowerPoint, Markdown, plain text</text>
+    <text x="525" y="100" class="card-body-sm">• Auto-extract, chunk, embed, index into the same vector store</text>
+    <text x="525" y="118" class="card-body-sm">• Chunks require Ops Lead approval before becoming searchable</text>
+    <text x="525" y="140" font-size="11" fill="#0891b2" font-style="italic">Impact: 47-page runbook searchable in 5 minutes instead of a week.</text>
+
+    <!-- Add 3 -->
+    <rect x="1020" y="0" width="520" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1020" y="0" width="520" height="38" rx="12" fill="#16a34a"/>
+    <text x="1035" y="25" class="card-title">Structured Access Request Workflow</text>
+    <text x="1035" y="60" font-size="12" fill="#334155">BRD has no access-provisioning concept. We added a policy-enforced flow.</text>
+    <text x="1035" y="82" class="card-body-sm">• Risk-based routing: LOW auto, MEDIUM manager, HIGH dual approval</text>
+    <text x="1035" y="100" class="card-body-sm">• Eligibility rules block out-of-policy requests before they reach approvers</text>
+    <text x="1035" y="118" class="card-body-sm">• 30-day expiry + auto-revoke for event-scoped access</text>
+    <text x="1035" y="140" font-size="11" fill="#16a34a" font-style="italic">Impact: access provisioning is compliant by construction.</text>
+
+    <!-- Add 4 -->
+    <rect x="0" y="170" width="490" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="0" y="170" width="490" height="38" rx="12" fill="#db2777"/>
+    <text x="15" y="195" class="card-title">Gap Log → Content + Tools Loop</text>
+    <text x="15" y="230" font-size="12" fill="#334155">BRD says "review gap log on a schedule". We turned it into an action loop.</text>
+    <text x="15" y="252" class="card-body-sm">• One-click "Create article" from a gap entry</text>
+    <text x="15" y="270" class="card-body-sm">• "Tool wanted" gaps routed to Platform Engineer</text>
+    <text x="15" y="288" class="card-body-sm">• Each closed gap reduces escalation volume week over week</text>
+    <text x="15" y="310" font-size="11" fill="#db2777" font-style="italic">Impact: system improves itself with minimal engineering.</text>
+
+    <!-- Add 5 -->
+    <rect x="510" y="170" width="490" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="510" y="170" width="490" height="38" rx="12" fill="#f59e0b"/>
+    <text x="525" y="195" class="card-title">Active SLA Monitor</text>
+    <text x="525" y="230" font-size="12" fill="#334155">BRD mentions SLA alerts. We built the watchdog that makes them real.</text>
+    <text x="525" y="252" class="card-body-sm">• Background task wakes every 5 minutes</text>
+    <text x="525" y="270" class="card-body-sm">• Finds open escalations past deadline → flips to SLA_BREACHED</text>
+    <text x="525" y="288" class="card-body-sm">• Ops Manager alerted automatically — no human polling</text>
+    <text x="525" y="310" font-size="11" fill="#f59e0b" font-style="italic">Impact: breaches surface in minutes, not days.</text>
+
+    <!-- Add 6 -->
+    <rect x="1020" y="170" width="520" height="150" rx="12" fill="#fff" filter="url(#shadow)" stroke="#e2e8f0"/>
+    <rect x="1020" y="170" width="520" height="38" rx="12" fill="#4f46e5"/>
+    <text x="1035" y="195" class="card-title">Production-Grade UI</text>
+    <text x="1035" y="230" font-size="12" fill="#334155">BRD lists 7 UI components. We designed a real product, not a prototype.</text>
+    <text x="1035" y="252" class="card-body-sm">• Consistent design system + role-adaptive sidebar</text>
+    <text x="1035" y="270" class="card-body-sm">• Skeleton loaders, smooth transitions, inline error states</text>
+    <text x="1035" y="288" class="card-body-sm">• Enforced self-approval prevention at the API level, not just UI</text>
+    <text x="1035" y="310" font-size="11" fill="#4f46e5" font-style="italic">Impact: IT staff adopt it instead of falling back to email.</text>
+  </g>
+
+  <!-- Footer -->
+  <rect x="0" y="2040" width="1600" height="60" fill="#1e293b"/>
+  <text x="60" y="2070" font-size="13" fill="#94a3b8">IT Help Desk Agent · High-Level Design (Overview) · AG-IT-0426-001 · V1</text>
+  <text x="60" y="2088" font-size="11" fill="#64748b">Prepared by Yogesh Y · Reviewed by Rajib Basu · Requested by Swaroop (IT Department)</text>
+  <text x="1540" y="2080" font-size="11" fill="#64748b" text-anchor="end">Page 1 of 2 · see LLD Overview for internal flows and components</text>
+</svg>

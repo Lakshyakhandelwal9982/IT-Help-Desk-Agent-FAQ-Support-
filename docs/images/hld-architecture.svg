@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" font-family="-apple-system, Inter, Segoe UI, sans-serif">
+  <defs>
+    <linearGradient id="brand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="client" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#eef2ff"/>
+      <stop offset="100%" stop-color="#e0e7ff"/>
+    </linearGradient>
+    <linearGradient id="api" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="100%" stop-color="#cffafe"/>
+    </linearGradient>
+    <linearGradient id="service" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="data" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="ext" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fce7f3"/>
+      <stop offset="100%" stop-color="#fbcfe8"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <rect x="0" y="0" width="1200" height="60" fill="url(#brand)"/>
+  <text x="30" y="38" font-size="22" font-weight="700" fill="#fff">IT Help Desk Agent — System Architecture</text>
+  <text x="1170" y="38" font-size="13" fill="#c7d2fe" text-anchor="end">AG-IT-0426-001 · HLD</text>
+
+  <!-- CLIENT LAYER -->
+  <text x="30" y="95" font-size="13" font-weight="700" fill="#334155" letter-spacing="1">CLIENTS</text>
+  <rect x="30" y="105" width="1140" height="90" rx="10" fill="url(#client)" stroke="#c7d2fe" stroke-width="1.5"/>
+  <rect x="60" y="125" width="280" height="55" rx="8" fill="#fff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="200" y="150" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">React SPA (Vite + Tailwind)</text>
+  <text x="200" y="170" font-size="11" fill="#64748b" text-anchor="middle">Chat · Portal · Admin · Analytics</text>
+
+  <rect x="360" y="125" width="280" height="55" rx="8" fill="#fff" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="500" y="150" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">Microsoft Teams Bot (Planned)</text>
+  <text x="500" y="170" font-size="11" fill="#64748b" text-anchor="middle">Bot Framework · Adaptive Cards</text>
+
+  <rect x="660" y="125" width="280" height="55" rx="8" fill="#fff" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="800" y="150" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">Slack / Email (Future)</text>
+  <text x="800" y="170" font-size="11" fill="#64748b" text-anchor="middle">Webhook integrations</text>
+
+  <!-- Arrow down -->
+  <line x1="600" y1="195" x2="600" y2="225" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="615" y="215" font-size="11" fill="#475569">HTTPS + JWT</text>
+
+  <!-- API GATEWAY LAYER -->
+  <text x="30" y="250" font-size="13" font-weight="700" fill="#334155" letter-spacing="1">API GATEWAY</text>
+  <rect x="30" y="260" width="1140" height="60" rx="10" fill="url(#api)" stroke="#67e8f9" stroke-width="1.5"/>
+  <text x="600" y="285" font-size="15" font-weight="700" fill="#0e7490" text-anchor="middle">FastAPI + Uvicorn</text>
+  <text x="600" y="305" font-size="12" fill="#475569" text-anchor="middle">JWT Authentication · RBAC · Rate Limiting (slowapi) · CORS · OpenAPI Docs</text>
+
+  <line x1="600" y1="320" x2="600" y2="350" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- SERVICE LAYER -->
+  <text x="30" y="375" font-size="13" font-weight="700" fill="#334155" letter-spacing="1">SERVICE LAYER</text>
+  <rect x="30" y="385" width="1140" height="210" rx="10" fill="url(#service)" stroke="#86efac" stroke-width="1.5"/>
+
+  <!-- Agent service -->
+  <rect x="55" y="410" width="270" height="165" rx="8" fill="#fff" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="55" y="410" width="270" height="30" rx="8" fill="#10b981"/>
+  <text x="190" y="430" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">CHAT / AGENT SERVICE</text>
+  <text x="70" y="458" font-size="11" fill="#0f172a">• process_query() orchestrator</text>
+  <text x="70" y="476" font-size="11" fill="#0f172a">• RAG search via pgvector</text>
+  <text x="70" y="494" font-size="11" fill="#0f172a">• Claude LLM call (OpenRouter)</text>
+  <text x="70" y="512" font-size="11" fill="#0f172a">• Agentic tool-use loop (5×)</text>
+  <text x="70" y="530" font-size="11" fill="#0f172a">• Troubleshooting state machine</text>
+  <text x="70" y="548" font-size="11" fill="#0f172a">• Escalation packaging</text>
+  <text x="70" y="566" font-size="11" fill="#0f172a">• Gap logging</text>
+
+  <!-- Content Mgmt -->
+  <rect x="355" y="410" width="270" height="165" rx="8" fill="#fff" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="355" y="410" width="270" height="30" rx="8" fill="#10b981"/>
+  <text x="490" y="430" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">CONTENT MANAGEMENT</text>
+  <text x="370" y="458" font-size="11" fill="#0f172a">• Article CRUD + lifecycle</text>
+  <text x="370" y="476" font-size="11" fill="#0f172a">• Review / approval workflow</text>
+  <text x="370" y="494" font-size="11" fill="#0f172a">• Document ingestion pipeline</text>
+  <text x="370" y="512" font-size="11" fill="#0f172a">• Chunk + embed + index</text>
+  <text x="370" y="530" font-size="11" fill="#0f172a">• Vector store management</text>
+  <text x="370" y="548" font-size="11" fill="#0f172a">• PDF/DOCX/XLSX parsers</text>
+
+  <!-- Operations Mgmt -->
+  <rect x="655" y="410" width="270" height="165" rx="8" fill="#fff" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="655" y="410" width="270" height="30" rx="8" fill="#10b981"/>
+  <text x="790" y="430" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">OPERATIONS MANAGEMENT</text>
+  <text x="670" y="458" font-size="11" fill="#0f172a">• Escalation queue + assign</text>
+  <text x="670" y="476" font-size="11" fill="#0f172a">• Access request workflow</text>
+  <text x="670" y="494" font-size="11" fill="#0f172a">• Tool executor + eligibility</text>
+  <text x="670" y="512" font-size="11" fill="#0f172a">• SLA monitor (background)</text>
+  <text x="670" y="530" font-size="11" fill="#0f172a">• Analytics aggregations</text>
+  <text x="670" y="548" font-size="11" fill="#0f172a">• Audit logger (append-only)</text>
+
+  <!-- Platform -->
+  <rect x="955" y="410" width="190" height="165" rx="8" fill="#fff" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="955" y="410" width="190" height="30" rx="8" fill="#10b981"/>
+  <text x="1050" y="430" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">PLATFORM</text>
+  <text x="970" y="458" font-size="11" fill="#0f172a">• Tool Builder</text>
+  <text x="970" y="476" font-size="11" fill="#0f172a">• Tool Registry</text>
+  <text x="970" y="494" font-size="11" fill="#0f172a">• Session Manager</text>
+  <text x="970" y="512" font-size="11" fill="#0f172a">• Auth / RBAC</text>
+  <text x="970" y="530" font-size="11" fill="#0f172a">• Config / Secrets</text>
+  <text x="970" y="548" font-size="11" fill="#0f172a">• Rate limiting</text>
+
+  <line x1="600" y1="595" x2="600" y2="625" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- DATA LAYER -->
+  <text x="30" y="650" font-size="13" font-weight="700" fill="#334155" letter-spacing="1">DATA LAYER</text>
+  <rect x="30" y="660" width="1140" height="110" rx="10" fill="url(#data)" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="600" y="687" font-size="15" font-weight="700" fill="#92400e" text-anchor="middle">PostgreSQL 16 + pgvector</text>
+
+  <rect x="60" y="700" width="530" height="55" rx="6" fill="#fff" stroke="#fbbf24" stroke-width="1"/>
+  <text x="325" y="720" font-size="12" font-weight="600" fill="#92400e" text-anchor="middle">Relational tables (10)</text>
+  <text x="325" y="738" font-size="10" fill="#78350f" text-anchor="middle">users · sessions · faq_articles · interaction_logs · escalations</text>
+  <text x="325" y="751" font-size="10" fill="#78350f" text-anchor="middle">access_requests · tools · audit_logs · ingested_documents · gap_log</text>
+
+  <rect x="610" y="700" width="530" height="55" rx="6" fill="#fff" stroke="#fbbf24" stroke-width="1"/>
+  <text x="875" y="720" font-size="12" font-weight="600" fill="#92400e" text-anchor="middle">Vector store — article_chunks</text>
+  <text x="875" y="738" font-size="10" fill="#78350f" text-anchor="middle">embedding VECTOR(1024) · IVFFlat index</text>
+  <text x="875" y="751" font-size="10" fill="#78350f" text-anchor="middle">cosine similarity search (1 - embedding &lt;=&gt; query)</text>
+
+  <!-- EXTERNAL -->
+  <text x="30" y="800" font-size="13" font-weight="700" fill="#334155" letter-spacing="1">EXTERNAL APIs</text>
+  <rect x="30" y="810" width="555" height="70" rx="10" fill="url(#ext)" stroke="#f9a8d4" stroke-width="1.5"/>
+  <text x="307" y="835" font-size="14" font-weight="700" fill="#9f1239" text-anchor="middle">Voyage AI — Embeddings</text>
+  <text x="307" y="855" font-size="11" fill="#881337" text-anchor="middle">voyage-3 · 1024 dims · document + query input types</text>
+  <text x="307" y="870" font-size="10" fill="#9f1239" text-anchor="middle">Free tier: 3 RPM · retry w/ exponential backoff</text>
+
+  <rect x="615" y="810" width="555" height="70" rx="10" fill="url(#ext)" stroke="#f9a8d4" stroke-width="1.5"/>
+  <text x="892" y="835" font-size="14" font-weight="700" fill="#9f1239" text-anchor="middle">OpenRouter → Claude Sonnet</text>
+  <text x="892" y="855" font-size="11" fill="#881337" text-anchor="middle">OpenAI-compatible API · tool-use · max_tokens=1024</text>
+  <text x="892" y="870" font-size="10" fill="#9f1239" text-anchor="middle">anthropic/claude-sonnet-4-5 · JSON-structured output</text>
+
+  <!-- Connecting arrows from data layer to external -->
+  <line x1="307" y1="770" x2="307" y2="810" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <line x1="892" y1="770" x2="892" y2="810" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+</svg>

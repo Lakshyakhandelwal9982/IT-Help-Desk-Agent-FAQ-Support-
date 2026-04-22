@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" font-family="-apple-system, Inter, Segoe UI, sans-serif">
+  <defs>
+    <linearGradient id="brand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .table { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .hdr { font-size: 13px; font-weight: 700; fill: #fff; }
+      .col { font-size: 10.5px; fill: #334155; font-family: ui-monospace, Menlo, monospace; }
+      .pk { fill: #dc2626; font-weight: 700; }
+      .fk { fill: #2563eb; }
+      .idx { fill: #7c3aed; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <rect x="0" y="0" width="1400" height="60" fill="url(#brand)"/>
+  <text x="30" y="38" font-size="22" font-weight="700" fill="#fff">Database Schema — Entity Relationship Diagram</text>
+  <text x="1370" y="38" font-size="13" fill="#c7d2fe" text-anchor="end">AG-IT-0426-001 · LLD</text>
+
+  <!-- users -->
+  <g>
+    <rect x="40" y="100" width="220" height="30" rx="6" fill="#4f46e5"/>
+    <rect x="40" y="130" width="220" height="175" class="table"/>
+    <text x="55" y="121" class="hdr">users</text>
+    <text x="55" y="150" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="55" y="167" class="col"><tspan class="idx">◆ email</tspan> VARCHAR UNIQUE</text>
+    <text x="55" y="184" class="col">name VARCHAR</text>
+    <text x="55" y="201" class="col">hashed_password VARCHAR</text>
+    <text x="55" y="218" class="col">role ENUM</text>
+    <text x="55" y="235" class="col">employment_type ENUM</text>
+    <text x="55" y="252" class="col"><tspan class="fk">→ manager_id</tspan> UUID FK</text>
+    <text x="55" y="269" class="col">is_active BOOLEAN</text>
+    <text x="55" y="286" class="col">created_at TIMESTAMPTZ</text>
+  </g>
+
+  <!-- sessions -->
+  <g>
+    <rect x="340" y="100" width="230" height="30" rx="6" fill="#10b981"/>
+    <rect x="340" y="130" width="230" height="175" class="table"/>
+    <text x="355" y="121" class="hdr">sessions</text>
+    <text x="355" y="150" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="355" y="167" class="col"><tspan class="fk">→ user_id</tspan> UUID FK</text>
+    <text x="355" y="184" class="col"><tspan class="idx">◆ status</tspan> ENUM</text>
+    <text x="355" y="201" class="col"><tspan class="fk">→ current_article_id</tspan></text>
+    <text x="355" y="218" class="col">current_step_index INT</text>
+    <text x="355" y="235" class="col">created_at TIMESTAMPTZ</text>
+    <text x="355" y="252" class="col">closed_at TIMESTAMPTZ</text>
+  </g>
+
+  <!-- faq_articles -->
+  <g>
+    <rect x="640" y="100" width="240" height="30" rx="6" fill="#f59e0b"/>
+    <rect x="640" y="130" width="240" height="255" class="table"/>
+    <text x="655" y="121" class="hdr">faq_articles</text>
+    <text x="655" y="150" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="655" y="167" class="col">title VARCHAR(500)</text>
+    <text x="655" y="184" class="col"><tspan class="idx">◆ category</tspan> VARCHAR</text>
+    <text x="655" y="201" class="col">content TEXT</text>
+    <text x="655" y="218" class="col">steps JSONB</text>
+    <text x="655" y="235" class="col">is_troubleshooting BOOL</text>
+    <text x="655" y="252" class="col"><tspan class="idx">◆ status</tspan> ENUM</text>
+    <text x="655" y="269" class="col">version INT</text>
+    <text x="655" y="286" class="col">context_tags JSONB</text>
+    <text x="655" y="303" class="col"><tspan class="fk">→ author_id</tspan> UUID FK</text>
+    <text x="655" y="320" class="col"><tspan class="fk">→ reviewer_id</tspan> UUID FK</text>
+    <text x="655" y="337" class="col">review_due_date TSTZ</text>
+    <text x="655" y="354" class="col">last_reviewed_at TSTZ</text>
+    <text x="655" y="371" class="col">created_at / updated_at</text>
+  </g>
+
+  <!-- article_chunks (vector store) -->
+  <g>
+    <rect x="950" y="100" width="260" height="30" rx="6" fill="#db2777"/>
+    <rect x="950" y="130" width="260" height="195" class="table"/>
+    <text x="965" y="121" class="hdr">article_chunks ⚡ vector</text>
+    <text x="965" y="150" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="965" y="167" class="col"><tspan class="fk">→ article_id</tspan> UUID FK CASCADE</text>
+    <text x="965" y="184" class="col">chunk_text TEXT</text>
+    <text x="965" y="201" class="col" fill="#db2777" font-weight="700">embedding VECTOR(1024)</text>
+    <text x="965" y="218" class="col">source_file VARCHAR</text>
+    <text x="965" y="235" class="col">source_type VARCHAR</text>
+    <text x="965" y="252" class="col">chunk_index INT</text>
+    <text x="965" y="269" class="col">chunk_metadata JSONB</text>
+    <text x="965" y="286" class="col">status ENUM</text>
+    <text x="965" y="303" class="col"><tspan class="idx">◆ IVFFlat cosine idx</tspan></text>
+  </g>
+
+  <!-- interaction_logs -->
+  <g>
+    <rect x="40" y="400" width="220" height="30" rx="6" fill="#8b5cf6"/>
+    <rect x="40" y="430" width="220" height="175" class="table"/>
+    <text x="55" y="421" class="hdr">interaction_logs</text>
+    <text x="55" y="450" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="55" y="467" class="col"><tspan class="fk">→ session_id</tspan> UUID FK</text>
+    <text x="55" y="484" class="col"><tspan class="fk">→ user_id</tspan> UUID FK</text>
+    <text x="55" y="501" class="col">query_text TEXT</text>
+    <text x="55" y="518" class="col">intent VARCHAR</text>
+    <text x="55" y="535" class="col"><tspan class="fk">→ article_id</tspan> UUID FK</text>
+    <text x="55" y="552" class="col">confidence_score FLOAT</text>
+    <text x="55" y="569" class="col">rating SMALLINT (1–5)</text>
+    <text x="55" y="586" class="col"><tspan class="idx">◆ timestamp</tspan> TIMESTAMPTZ</text>
+  </g>
+
+  <!-- escalations -->
+  <g>
+    <rect x="340" y="400" width="230" height="30" rx="6" fill="#ef4444"/>
+    <rect x="340" y="430" width="230" height="240" class="table"/>
+    <text x="355" y="421" class="hdr">escalations</text>
+    <text x="355" y="450" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="355" y="467" class="col"><tspan class="fk">→ session_id</tspan> UUID FK</text>
+    <text x="355" y="484" class="col"><tspan class="fk">→ user_id</tspan> UUID FK</text>
+    <text x="355" y="501" class="col">query_text TEXT</text>
+    <text x="355" y="518" class="col">escalation_reason VARCHAR</text>
+    <text x="355" y="535" class="col">articles_tried JSONB</text>
+    <text x="355" y="552" class="col">steps_tried JSONB</text>
+    <text x="355" y="569" class="col">failure_point TEXT</text>
+    <text x="355" y="586" class="col">priority ENUM</text>
+    <text x="355" y="603" class="col"><tspan class="idx">◆ status</tspan> ENUM</text>
+    <text x="355" y="620" class="col"><tspan class="fk">→ assigned_agent_id</tspan></text>
+    <text x="355" y="637" class="col">sla_deadline TIMESTAMPTZ</text>
+    <text x="355" y="654" class="col">resolved_at TIMESTAMPTZ</text>
+  </g>
+
+  <!-- tools -->
+  <g>
+    <rect x="640" y="400" width="240" height="30" rx="6" fill="#0891b2"/>
+    <rect x="640" y="430" width="240" height="275" class="table"/>
+    <text x="655" y="421" class="hdr">tools</text>
+    <text x="655" y="450" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="655" y="467" class="col"><tspan class="idx">◆ name</tspan> VARCHAR UNIQUE</text>
+    <text x="655" y="484" class="col">description TEXT</text>
+    <text x="655" y="501" class="col">category VARCHAR</text>
+    <text x="655" y="518" class="col">endpoint VARCHAR(500)</text>
+    <text x="655" y="535" class="col">http_method VARCHAR(10)</text>
+    <text x="655" y="552" class="col">auth_type ENUM</text>
+    <text x="655" y="569" class="col">auth_config JSONB</text>
+    <text x="655" y="586" class="col">params JSONB</text>
+    <text x="655" y="603" class="col">eligibility_rules JSONB</text>
+    <text x="655" y="620" class="col">approval_level ENUM</text>
+    <text x="655" y="637" class="col">sla_hours INT</text>
+    <text x="655" y="654" class="col"><tspan class="idx">◆ status</tspan> ENUM</text>
+    <text x="655" y="671" class="col">call_count / failure_count</text>
+    <text x="655" y="688" class="col"><tspan class="fk">→ created_by</tspan> UUID FK</text>
+  </g>
+
+  <!-- access_requests -->
+  <g>
+    <rect x="950" y="400" width="260" height="30" rx="6" fill="#0369a1"/>
+    <rect x="950" y="430" width="260" height="225" class="table"/>
+    <text x="965" y="421" class="hdr">access_requests</text>
+    <text x="965" y="450" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="965" y="467" class="col"><tspan class="fk">→ user_id</tspan> UUID FK</text>
+    <text x="965" y="484" class="col">resource VARCHAR</text>
+    <text x="965" y="501" class="col">reason TEXT</text>
+    <text x="965" y="518" class="col">scope ENUM</text>
+    <text x="965" y="535" class="col">risk_level ENUM</text>
+    <text x="965" y="552" class="col"><tspan class="idx">◆ status</tspan> ENUM</text>
+    <text x="965" y="569" class="col"><tspan class="fk">→ approver_id</tspan> UUID FK</text>
+    <text x="965" y="586" class="col"><tspan class="fk">→ tool_id</tspan> UUID FK</text>
+    <text x="965" y="603" class="col">approved_at TSTZ</text>
+    <text x="965" y="620" class="col">expiry_at TSTZ</text>
+    <text x="965" y="637" class="col">provisioned_at TSTZ</text>
+  </g>
+
+  <!-- audit_logs -->
+  <g>
+    <rect x="40" y="700" width="220" height="30" rx="6" fill="#374151"/>
+    <rect x="40" y="730" width="220" height="195" class="table"/>
+    <text x="55" y="721" class="hdr">audit_logs (append-only)</text>
+    <text x="55" y="750" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="55" y="767" class="col"><tspan class="fk">→ session_id</tspan> UUID FK</text>
+    <text x="55" y="784" class="col"><tspan class="fk">→ user_id</tspan> UUID FK</text>
+    <text x="55" y="801" class="col"><tspan class="idx">◆ event_type</tspan> ENUM</text>
+    <text x="55" y="818" class="col"><tspan class="fk">→ article_id</tspan> UUID FK</text>
+    <text x="55" y="835" class="col">outcome VARCHAR</text>
+    <text x="55" y="852" class="col"><tspan class="fk">→ reviewer_id</tspan> UUID FK</text>
+    <text x="55" y="869" class="col">detail TEXT</text>
+    <text x="55" y="886" class="col"><tspan class="idx">◆ timestamp</tspan> TIMESTAMPTZ</text>
+    <text x="55" y="912" class="col" fill="#dc2626">⚠ NO UPDATE / NO DELETE</text>
+  </g>
+
+  <!-- ingested_documents -->
+  <g>
+    <rect x="340" y="700" width="230" height="30" rx="6" fill="#7c3aed"/>
+    <rect x="340" y="730" width="230" height="175" class="table"/>
+    <text x="355" y="721" class="hdr">ingested_documents</text>
+    <text x="355" y="750" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="355" y="767" class="col">filename VARCHAR(500)</text>
+    <text x="355" y="784" class="col">source_type VARCHAR</text>
+    <text x="355" y="801" class="col">file_size_bytes INT</text>
+    <text x="355" y="818" class="col">context_tags JSONB</text>
+    <text x="355" y="835" class="col"><tspan class="idx">◆ status</tspan> ENUM</text>
+    <text x="355" y="852" class="col">total_chunks INT</text>
+    <text x="355" y="869" class="col">approved_chunks INT</text>
+    <text x="355" y="886" class="col"><tspan class="fk">→ uploaded_by</tspan> UUID FK</text>
+  </g>
+
+  <!-- gap_log -->
+  <g>
+    <rect x="640" y="750" width="240" height="30" rx="6" fill="#f97316"/>
+    <rect x="640" y="780" width="240" height="125" class="table"/>
+    <text x="655" y="771" class="hdr">gap_log</text>
+    <text x="655" y="800" class="col"><tspan class="pk">● id</tspan> UUID PK</text>
+    <text x="655" y="817" class="col"><tspan class="fk">→ session_id</tspan> UUID FK</text>
+    <text x="655" y="834" class="col"><tspan class="fk">→ user_id</tspan> UUID FK</text>
+    <text x="655" y="851" class="col">query_text TEXT</text>
+    <text x="655" y="868" class="col">tool_requested VARCHAR</text>
+    <text x="655" y="885" class="col"><tspan class="idx">◆ timestamp</tspan> TIMESTAMPTZ</text>
+  </g>
+
+  <!-- RELATIONSHIPS -->
+  <g stroke="#94a3b8" stroke-width="1.5" fill="none">
+    <!-- users → sessions -->
+    <path d="M 260 190 L 300 190 L 300 170 L 340 170" marker-end="url(#arr)"/>
+    <!-- users → faq_articles (author_id) -->
+    <path d="M 260 260 L 620 260 L 620 303 L 640 303" marker-end="url(#arr)"/>
+    <!-- users → interaction_logs -->
+    <path d="M 150 305 L 150 400" marker-end="url(#arr)"/>
+    <!-- sessions → interaction_logs -->
+    <path d="M 455 305 L 455 340 L 260 340 L 260 467 L 260 467" marker-end="url(#arr)"/>
+    <!-- sessions → escalations -->
+    <path d="M 455 305 L 455 430" marker-end="url(#arr)"/>
+    <!-- faq_articles → article_chunks -->
+    <path d="M 880 230 L 950 230" marker-end="url(#arr)"/>
+    <!-- faq_articles → interaction_logs (article_id) -->
+    <path d="M 640 330 L 610 330 L 610 540 L 260 540" marker-end="url(#arr)"/>
+    <!-- users → tools.created_by -->
+    <path d="M 260 280 L 620 280 L 620 688 L 640 688" marker-end="url(#arr)"/>
+    <!-- tools → access_requests -->
+    <path d="M 880 586 L 950 586" marker-end="url(#arr)"/>
+    <!-- users → access_requests -->
+    <path d="M 260 190 L 1220 190 L 1220 467 L 1210 467" marker-end="url(#arr)" stroke-dasharray="3,2"/>
+    <!-- sessions → audit_logs -->
+    <path d="M 455 305 L 455 340 L 150 340 L 150 767 L 40 767" marker-end="url(#arr)"/>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(950, 750)" font-size="11">
+    <rect x="0" y="0" width="260" height="165" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="130" y="22" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">Legend</text>
+    <text x="15" y="48" class="col"><tspan class="pk">●</tspan>  Primary Key</text>
+    <text x="15" y="68" class="col"><tspan class="fk">→</tspan>  Foreign Key</text>
+    <text x="15" y="88" class="col"><tspan class="idx">◆</tspan>  Indexed column</text>
+    <text x="15" y="108" class="col" fill="#db2777">⚡  pgvector (1024-dim)</text>
+    <text x="15" y="128" class="col" fill="#dc2626">⚠  Append-only table</text>
+    <text x="15" y="150" font-size="10" fill="#64748b">Tables: 10 relational · 1 vector</text>
+  </g>
+</svg>
