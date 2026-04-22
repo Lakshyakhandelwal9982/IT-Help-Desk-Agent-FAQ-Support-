@@ -450,29 +450,31 @@
 
     function handleCaptionEvent(caption) {
       // Caption shape: { speaker: {identifier, displayName}, spokenLanguage, spokenText, captionText, resultType, timestamp }
-      if (!caption) return;
-      if (caption.resultType !== 'Final') return;   // ignore partials
+      if (!caption) { log('[caption] empty event', 'info'); return; }
 
       const speakerName = caption.speaker?.displayName || '';
       const speakerId = caption.speaker?.identifier?.communicationUserId
                     || caption.speaker?.identifier?.microsoftTeamsUserId
                     || caption.speaker?.identifier?.rawId || '';
       const text = (caption.spokenText || caption.captionText || '').trim();
+      const resultType = caption.resultType || '?';
+
+      // Log everything for diagnosis (partials too)
+      log(`[caption/${resultType}] ${speakerName || speakerId || '?'}: "${text.slice(0, 80)}"`, 'info');
+
+      if (resultType !== 'Final') return;
       if (!text) return;
 
       // Don't act on Riya's own captions
       const isRiya = speakerName.toLowerCase().includes('riya')
                   || (myAcsUserId && speakerId.includes(myAcsUserId.slice(-MY_ACS_ID_SUFFIX_LEN)));
-      if (isRiya) {
-        log(`[self] Riya said: "${text}"`, 'info');
-        return;
-      }
+      if (isRiya) return;
       if (riyaIsSpeaking) {
         log(`[gated — Riya speaking] heard ${speakerName}: "${text}"`, 'info');
         return;
       }
 
-      log(`heard ${speakerName || '?'}: "${text}"`, 'ok');
+      log(`→ sending to agent: "${text}"`, 'ok');
       handleUserTurn(text);
     }
 
