@@ -181,6 +181,55 @@ async def _handle_approval_click(message_text: str, user: User, turn_context: Tu
 _conversation_to_session: dict[str, uuid.UUID] = {}
 
 
+# Intents that trigger the "Riya joins video meeting" flow
+_CALL_ME_PATTERNS = (
+    "call me", "video call", "start a call", "face to face", "let's talk", "lets talk",
+    "can i see you", "can you come on call", "come on call", "join a call",
+    "video chat", "see you", "meet me", "riya on call",
+)
+
+
+async def _handle_call_me_intent(text: str, turn_context: TurnContext) -> bool:
+    """If user asks for a video call with Riya, spawn a headless session and reply with the link."""
+    if not text:
+        return False
+    t = text.lower().strip()
+    if not any(p in t for p in _CALL_ME_PATTERNS):
+        return False
+
+    try:
+        from app.services import avatar_runner
+        from app.config import settings as _s
+
+        # Resolve meeting URL: fallback URL first (Graph path needs org AAD + policy)
+        meeting_url = _s.AVATAR_FALLBACK_MEETING_URL
+        if not meeting_url:
+            await turn_context.send_activity(MessageFactory.text(
+                "I'd love to hop on a video call, but my video meeting link isn't configured yet. "
+                "Please ask an admin to set AVATAR_FALLBACK_MEETING_URL in the backend config."
+            ))
+            return True
+
+        await turn_context.send_activity(MessageFactory.text(
+            "Sure! Let me get set up — I'll join you on video in a few seconds. "
+            f"Join this meeting and you'll see me there:\n\n{meeting_url}"
+        ))
+
+        # Spawn Riya in a background task so we don't block the reply
+        import asyncio
+        asyncio.create_task(avatar_runner.launch_riya_in_meeting(
+            meeting_url=meeting_url,
+            avatar_page_base=_s.AVATAR_PAGE_BASE,
+        ))
+        return True
+    except Exception as e:
+        logger.exception("Call-me intent failed")
+        await turn_context.send_activity(MessageFactory.text(
+            f"Hmm, I couldn't start the video call — {e}. You can still chat with me here though."
+        ))
+        return True
+
+
 async def _handle_turn(turn_context: TurnContext, db: AsyncSession) -> None:
     activity = turn_context.activity
 
@@ -202,6 +251,10 @@ async def _handle_turn(turn_context: TurnContext, db: AsyncSession) -> None:
 
     # Approve/Reject button clicks from proactive DMs
     if await _handle_approval_click(message_text, user, turn_context, db):
+        return
+
+    # "Call me" intent — spawn a video session with Riya
+    if await _handle_call_me_intent(message_text, turn_context):
         return
 
     step_resolved = None

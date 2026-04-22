@@ -14,11 +14,72 @@ import logging
 import httpx
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from app.config import settings
+from app.services import avatar_runner
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/avatar", tags=["avatar"])
+
+
+async def _graph_token() -> str:
+    """Fetch an application-only Graph access token using Teams bot app creds."""
+    if not (settings.TEAMS_APP_ID and settings.TEAMS_APP_PASSWORD and settings.TEAMS_APP_TENANT_ID):
+        raise HTTPException(status_code=503, detail="Teams bot creds not configured")
+    url = f"https://login.microsoftonline.com/{settings.TEAMS_APP_TENANT_ID}/oauth2/v2.0/token"
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        resp = await client.post(url, data={
+            "client_id": settings.TEAMS_APP_ID,
+            "client_secret": settings.TEAMS_APP_PASSWORD,
+            "scope": "https://graph.microsoft.com/.default",
+            "grant_type": "client_credentials",
+        })
+        if resp.status_code != 200:
+            logger.error("Graph token fetch failed %s: %s", resp.status_code, resp.text[:300])
+            raise HTTPException(status_code=502, detail="Graph token fetch failed")
+        return resp.json()["access_token"]
+
+
+async def _create_teams_meeting() -> str | None:
+    """Try to create a Teams meeting via Graph API (app-only).
+
+    Returns the joinWebUrl on success, None on failure. On failure we fall back
+    to AVATAR_FALLBACK_MEETING_URL.
+    """
+    if not settings.AVATAR_MEETING_ORGANIZER_AAD_ID:
+        return None
+    try:
+        token = await _graph_token()
+    except Exception as e:
+        logger.warning("Graph token fetch failed: %s", e)
+        return None
+
+    url = f"https://graph.microsoft.com/v1.0/users/{settings.AVATAR_MEETING_ORGANIZER_AAD_ID}/onlineMeetings"
+    body = {
+        "subject": "Chat with Riya (IT Support)",
+        "startDateTime": None,  # instant meeting
+    }
+    # Graph requires at least startDateTime to be set; use now+1min
+    import datetime
+    now = datetime.datetime.now(datetime.timezone.utc)
+    body["startDateTime"] = now.isoformat().replace("+00:00", "Z")
+    body["endDateTime"] = (now + datetime.timedelta(hours=2)).isoformat().replace("+00:00", "Z")
+    body["lobbyBypassSettings"] = {"scope": "everyone", "isDialInBypassEnabled": True}
+
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        resp = await client.post(
+            url,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            json=body,
+        )
+        if resp.status_code in (200, 201):
+            data = resp.json()
+            logger.info("Graph created meeting %s", data.get("id", "?"))
+            return data.get("joinWebUrl")
+        logger.warning("Graph meeting creation failed %s: %s",
+                       resp.status_code, resp.text[:300])
+        return None
 
 
 def _get_acs_identity_client():
@@ -104,3 +165,69 @@ async def acs_token():
         "expires_on": exp,
         "user_id": user.properties["id"],
     })
+
+
+class StartSessionRequest(BaseModel):
+    # Optional — if not provided, we try Graph meeting creation then fall back
+    # to settings.AVATAR_FALLBACK_MEETING_URL
+    meeting_url: str | None = None
+
+
+class StartSessionResponse(BaseModel):
+    session_id: str
+    meeting_url: str
+    source: str  # "graph" | "fallback" | "provided"
+
+
+@router.post("/start-session", response_model=StartSessionResponse)
+async def start_session(body: StartSessionRequest = StartSessionRequest()):
+    """Launch a headless Riya session that joins a Teams meeting.
+
+    Precedence for the meeting URL:
+      1. body.meeting_url (explicit)
+      2. Graph-created meeting (if AVATAR_MEETING_ORGANIZER_AAD_ID configured)
+      3. settings.AVATAR_FALLBACK_MEETING_URL
+    """
+    meeting_url: str | None = None
+    source = "provided"
+
+    if body.meeting_url:
+        meeting_url = body.meeting_url
+    else:
+        meeting_url = await _create_teams_meeting()
+        if meeting_url:
+            source = "graph"
+        elif settings.AVATAR_FALLBACK_MEETING_URL:
+            meeting_url = settings.AVATAR_FALLBACK_MEETING_URL
+            source = "fallback"
+
+    if not meeting_url:
+        raise HTTPException(
+            status_code=400,
+            detail="No meeting URL. Pass meeting_url, or configure AVATAR_FALLBACK_MEETING_URL, "
+                   "or set AVATAR_MEETING_ORGANIZER_AAD_ID + grant Teams application access policy."
+        )
+
+    session = await avatar_runner.launch_riya_in_meeting(
+        meeting_url=meeting_url,
+        avatar_page_base=settings.AVATAR_PAGE_BASE,
+    )
+
+    return StartSessionResponse(
+        session_id=session.session_id,
+        meeting_url=meeting_url,
+        source=source,
+    )
+
+
+@router.get("/sessions")
+async def list_sessions():
+    return {"sessions": avatar_runner.list_sessions()}
+
+
+@router.post("/sessions/{session_id}/stop")
+async def stop_session(session_id: str):
+    stopped = await avatar_runner.stop_session(session_id)
+    if not stopped:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return {"stopped": True}

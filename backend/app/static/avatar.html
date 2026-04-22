@@ -194,6 +194,33 @@
           log(`config loaded (voice bridge ${cfg.voice_bridge_secret ? 'ready' : 'MISSING SECRET'})`, 'info');
         }
       } catch (err) { log('config load err: ' + err.message, 'err'); }
+
+      // Query-param auto-mode: when the backend launches this page via headless
+      // Chromium, it passes ?auto=1&meeting=<encoded-url>. We auto-click Start,
+      // wait for avatar ready, then auto-Join with that meeting URL.
+      const params = new URLSearchParams(window.location.search);
+      const auto = params.get('auto') === '1';
+      const meetingParam = params.get('meeting');
+      if (auto) {
+        log('[auto] auto-mode enabled — will start avatar + join meeting', 'info');
+        if (meetingParam) meetingUrlEl.value = meetingParam;
+        // Start avatar automatically after config loads
+        setTimeout(async () => {
+          try {
+            await startAvatar();
+            // Wait for the avatar to be fully ready (Join button enabled)
+            let attempts = 0;
+            while (btnJoin.disabled && attempts < 60) {
+              await new Promise(r => setTimeout(r, 500));
+              attempts++;
+            }
+            if (!btnJoin.disabled && meetingParam) {
+              log('[auto] auto-joining meeting', 'info');
+              await joinMeeting();
+            }
+          } catch (err) { log('[auto] err: ' + err.message, 'err'); }
+        }, 500);
+      }
     })();
 
     async function startAvatar() {

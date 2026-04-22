@@ -42,6 +42,21 @@ class Settings(BaseSettings):
     ACS_CONNECTION_STRING: str = ""
     ACS_ENDPOINT: str = ""
 
+    # Avatar session — public base URL the headless browser uses to load the
+    # avatar page. For local dev this is http://localhost:8000. For production
+    # this would be the ngrok URL or the deployed backend.
+    AVATAR_PAGE_BASE: str = "http://localhost:8000"
+
+    # Fallback meeting URL used when Graph meeting creation fails (missing
+    # application access policy, etc). User can pre-create one long-lived Teams
+    # meeting and paste its Join link here.
+    AVATAR_FALLBACK_MEETING_URL: str = ""
+
+    # Azure AD user ID (AAD object ID) of the service account the bot creates
+    # meetings on behalf of (required for Graph POST /users/{id}/onlineMeetings
+    # with application permissions). Leave empty to use fallback URL only.
+    AVATAR_MEETING_ORGANIZER_AAD_ID: str = ""
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
