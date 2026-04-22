@@ -34,6 +34,14 @@ class Settings(BaseSettings):
     # Shared secret the .NET calling bot uses to authenticate against /api/voice/call-turn
     VOICE_BRIDGE_SECRET: str = ""
 
+    # Azure TTS Avatar (needs a Speech resource in a supported region — southeastasia)
+    AZURE_AVATAR_SPEECH_KEY: str = ""
+    AZURE_AVATAR_SPEECH_REGION: str = "southeastasia"
+
+    # Azure Communication Services (for Teams meeting interop)
+    ACS_CONNECTION_STRING: str = ""
+    ACS_ENDPOINT: str = ""
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"

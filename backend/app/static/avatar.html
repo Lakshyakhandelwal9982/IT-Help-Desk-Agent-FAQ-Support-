@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Riya — Avatar Preview</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    h1 { font-weight: 600; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .subtitle { color: #94a3b8; font-size: 0.95rem; margin-bottom: 2rem; }
+    .avatar-frame {
+      width: 640px; max-width: 95vw;
+      aspect-ratio: 16/9;
+      background: #020617;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+      position: relative;
+    }
+    #avatarVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .status-pill {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 500;
+    }
+    .controls {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      background: #6366f1; color: white; border: none;
+      padding: 0.75rem 1.5rem; border-radius: 10px;
+      font-size: 0.95rem; font-weight: 500; cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover:not(:disabled) { background: #4f46e5; transform: translateY(-1px); }
+    button:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+    button.secondary { background: #1e293b; border: 1px solid #334155; }
+    button.secondary:hover:not(:disabled) { background: #334155; }
+    .say-box {
+      margin-top: 1rem;
+      width: 640px; max-width: 95vw;
+      display: flex; gap: 0.5rem;
+    }
+    .say-box input {
+      flex: 1;
+      background: #1e293b; border: 1px solid #334155;
+      color: #e2e8f0; padding: 0.75rem 1rem; border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .say-box input:focus { outline: none; border-color: #6366f1; }
+    .log {
+      margin-top: 2rem;
+      width: 640px; max-width: 95vw;
+      background: #0f172a; border: 1px solid #1e293b;
+      border-radius: 10px; padding: 1rem;
+      font-family: Menlo, monospace; font-size: 0.8rem;
+      max-height: 200px; overflow-y: auto;
+      color: #94a3b8;
+    }
+    .log-entry { padding: 2px 0; }
+    .log-err { color: #f87171; }
+    .log-ok { color: #4ade80; }
+  </style>
+</head>
+<body>
+  <h1>Riya — Avatar Preview</h1>
+  <p class="subtitle">Azure TTS Avatar real-time synthesis. Click Start, then Say.</p>
+
+  <div class="avatar-frame">
+    <video id="avatarVideo" autoplay playsinline muted></video>
+    <div class="status-pill" id="statusPill">idle</div>
+  </div>
+
+  <div class="controls">
+    <button id="btnStart">Start Avatar</button>
+    <button id="btnStop" disabled class="secondary">Stop</button>
+  </div>
+
+  <div class="say-box">
+    <input id="sayInput" type="text" placeholder="What should Riya say?"
+           value="Hi, I'm Riya from I T Support. How can I help you today?" />
+    <button id="btnSay" disabled>Say it</button>
+  </div>
+
+  <div class="log" id="log"></div>
+
+  <!-- Azure Speech SDK -->
+  <script src="https://aka.ms/csspeech/jsbrowserpackageraw"></script>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const statusEl = document.getElementById('statusPill');
+    const videoEl = document.getElementById('avatarVideo');
+    const btnStart = document.getElementById('btnStart');
+    const btnStop = document.getElementById('btnStop');
+    const btnSay = document.getElementById('btnSay');
+    const sayInput = document.getElementById('sayInput');
+
+    function log(msg, kind = '') {
+      const div = document.createElement('div');
+      div.className = 'log-entry' + (kind ? ' log-' + kind : '');
+      const t = new Date().toLocaleTimeString();
+      div.textContent = `[${t}] ${msg}`;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    function setStatus(s) { statusEl.textContent = s; }
+
+    let avatarSynthesizer = null;
+    let peerConnection = null;
+
+    async function start() {
+      btnStart.disabled = true;
+      setStatus('fetching token…');
+      try {
+        const tokenResp = await fetch('/api/avatar/speech-token');
+        if (!tokenResp.ok) throw new Error('token fetch failed: ' + tokenResp.status);
+        const { token, region, voice, avatar_character, avatar_style } = await tokenResp.json();
+        log(`got token, region=${region}, voice=${voice}`);
+
+        setStatus('initializing avatar…');
+        const speechConfig = SpeechSDK.SpeechConfig.fromAuthorizationToken(token, region);
+        speechConfig.speechSynthesisVoiceName = voice;
+
+        const avatarConfig = new SpeechSDK.AvatarConfig(avatar_character, avatar_style);
+        avatarConfig.customized = false;
+        // Transparent background looks nicer on Teams — but for now keep simple
+        avatarConfig.backgroundColor = '#0f172a';
+
+        avatarSynthesizer = new SpeechSDK.AvatarSynthesizer(speechConfig, avatarConfig);
+        avatarSynthesizer.avatarEventReceived = (s, e) => {
+          log(`avatar event: ${e.description || e.type || 'unknown'}`);
+        };
+
+        // WebRTC peer connection — Azure returns ICE config via REST first
+        setStatus('negotiating WebRTC…');
+        const iceResp = await fetch(
+          `https://${region}.tts.speech.microsoft.com/cognitiveservices/avatar/relay/token/v1`,
+          { headers: { 'Authorization': 'Bearer ' + token } }
+        );
+        if (!iceResp.ok) throw new Error('ICE token fetch failed: ' + iceResp.status);
+        const iceServer = await iceResp.json();
+        log('got ICE relay');
+
+        peerConnection = new RTCPeerConnection({
+          iceServers: [{
+            urls: [iceServer.Urls[0]],
+            username: iceServer.Username,
+            credential: iceServer.Password,
+          }],
+        });
+
+        peerConnection.ontrack = (ev) => {
+          log(`track received: ${ev.track.kind}`, 'ok');
+          if (ev.track.kind === 'video') {
+            videoEl.srcObject = ev.streams[0];
+          } else if (ev.track.kind === 'audio') {
+            // Audio goes through the same MediaStream — browser plays it with video
+            // But our <video> is muted for autoplay. Route audio to a separate element.
+            let audio = document.getElementById('avatarAudio');
+            if (!audio) {
+              audio = document.createElement('audio');
+              audio.id = 'avatarAudio';
+              audio.autoplay = true;
+              document.body.appendChild(audio);
+            }
+            audio.srcObject = ev.streams[0];
+          }
+        };
+
+        peerConnection.addTransceiver('video', { direction: 'sendrecv' });
+        peerConnection.addTransceiver('audio', { direction: 'sendrecv' });
+
+        setStatus('starting avatar…');
+        const result = await avatarSynthesizer.startAvatarAsync(peerConnection);
+        if (result.reason === SpeechSDK.ResultReason.SynthesizingAudioCompleted) {
+          log('avatar started', 'ok');
+          setStatus('ready');
+          btnStop.disabled = false;
+          btnSay.disabled = false;
+        } else {
+          log('avatar start reason: ' + result.reason, 'err');
+          const cancel = SpeechSDK.CancellationDetails.fromResult(result);
+          log('cancel details: ' + cancel.errorDetails, 'err');
+          setStatus('failed');
+          btnStart.disabled = false;
+        }
+      } catch (err) {
+        log(err.message || String(err), 'err');
+        setStatus('error');
+        btnStart.disabled = false;
+      }
+    }
+
+    async function stop() {
+      btnStop.disabled = true;
+      btnSay.disabled = true;
+      try {
+        if (avatarSynthesizer) await avatarSynthesizer.stopAvatarAsync();
+      } catch (err) { log('stop err: ' + err.message, 'err'); }
+      if (peerConnection) peerConnection.close();
+      avatarSynthesizer = null; peerConnection = null;
+      videoEl.srcObject = null;
+      setStatus('stopped');
+      btnStart.disabled = false;
+    }
+
+    async function say() {
+      if (!avatarSynthesizer) { log('not started', 'err'); return; }
+      const text = sayInput.value.trim();
+      if (!text) return;
+      log(`speaking: "${text.slice(0, 60)}${text.length > 60 ? '…' : ''}"`);
+      btnSay.disabled = true;
+      try {
+        const r = await avatarSynthesizer.speakTextAsync(text);
+        if (r.reason === SpeechSDK.ResultReason.SynthesizingAudioCompleted) {
+          log('speech completed', 'ok');
+        } else {
+          log('speak reason: ' + r.reason, 'err');
+        }
+      } catch (err) {
+        log('speak err: ' + err.message, 'err');
+      }
+      btnSay.disabled = false;
+    }
+
+    btnStart.addEventListener('click', start);
+    btnStop.addEventListener('click', stop);
+    btnSay.addEventListener('click', say);
+    sayInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !btnSay.disabled) say(); });
+  </script>
+</body>
+</html>
