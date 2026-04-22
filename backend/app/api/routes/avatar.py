@@ -21,6 +21,14 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/avatar", tags=["avatar"])
 
 
+def _get_acs_identity_client():
+    """Lazy import ACS — keeps backend bootable even if SDK not installed."""
+    from azure.communication.identity import CommunicationIdentityClient
+    if not settings.ACS_CONNECTION_STRING:
+        raise HTTPException(status_code=503, detail="ACS connection string not configured")
+    return CommunicationIdentityClient.from_connection_string(settings.ACS_CONNECTION_STRING)
+
+
 @router.get("/speech-token")
 async def speech_token():
     """Mint a short-lived Azure Speech token for the browser.
@@ -59,3 +67,33 @@ async def avatar_config():
         "voice_bridge_endpoint": "/api/voice/call-turn",
         "voice": settings.AZURE_SPEECH_VOICE or "en-IN-NeerjaNeural",
     }
+
+
+@router.post("/acs-token")
+async def acs_token():
+    """Mint a short-lived ACS access token for the browser to join a Teams meeting.
+
+    Creates a throwaway ACS identity (no persistent record — each call gets its own)
+    and issues a token scoped to `voip` (audio/video calling). The browser uses this
+    to authenticate with the ACS Calling SDK and join a Teams meeting via its URL.
+    """
+    try:
+        client = _get_acs_identity_client()
+        user = client.create_user()
+        token_result = client.get_token(user, scopes=["voip"])
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("ACS token issuance failed")
+        raise HTTPException(status_code=502, detail=f"ACS token issuance failed: {e}")
+
+    # expires_on may be a datetime or a string depending on SDK version
+    exp = token_result.expires_on
+    if hasattr(exp, "isoformat"):
+        exp = exp.isoformat()
+
+    return JSONResponse({
+        "token": token_result.token,
+        "expires_on": exp,
+        "user_id": user.properties["id"],
+    })
