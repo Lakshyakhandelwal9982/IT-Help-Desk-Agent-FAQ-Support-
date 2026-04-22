@@ -422,11 +422,40 @@
         const captions = captionsFeature.captions;
         log(`captions kind: ${captions?.kind || 'unknown'}`, 'info');
 
-        // Listen to multiple event name variants across SDK versions
-        captions.on('CaptionsReceivedEventHandler', handleCaptionEvent);
+        // Introspect the captions object to see what's actually available
+        const methods = [];
+        const events = [];
+        for (const k of Object.keys(captions.__proto__ || {})) methods.push(k);
+        for (const k of Object.keys(captions)) methods.push(k);
+        log(`captions object keys: ${[...new Set(methods)].slice(0, 20).join(', ')}`, 'info');
+
+        // Try every likely event name across SDK versions
+        const eventNames = [
+          'CaptionsReceivedEventHandler',
+          'captionsReceived',
+          'CaptionsReceived',
+          'captionsReceivedEventHandler',
+          'isCaptionsActiveChanged',
+          'ActiveCaptionLanguageChanged',
+        ];
+        for (const name of eventNames) {
+          try {
+            captions.on(name, (ev) => {
+              log(`[event/${name}] ${JSON.stringify(ev).slice(0, 200)}`, 'info');
+              handleCaptionEvent(ev);
+            });
+          } catch (e) { /* unknown event — ignored */ }
+        }
 
         await captions.startCaptions({ spokenLanguage: 'en-us' });
         log('captions started — speak in meeting, Riya will hear via ACS captions', 'ok');
+
+        // Also periodically check isCaptionsFeatureActive and dump state
+        setTimeout(() => {
+          try {
+            log(`captions active=${captions.isCaptionsFeatureActive}, activeLang=${captions.activeSpokenLanguage}`, 'info');
+          } catch {}
+        }, 3000);
       } catch (err) {
         const msg = err.message || String(err);
         log('startCaptions err: ' + msg, 'err');
