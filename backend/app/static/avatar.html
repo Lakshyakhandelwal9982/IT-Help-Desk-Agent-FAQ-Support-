@@ -400,6 +400,21 @@
               }
             } catch (err) { log('muteIncomingAudio err: ' + err.message, 'err'); }
             attachRemoteAudioListener(currentCall);
+
+            // Auto-greet when Riya joins the meeting. Wait a few seconds so
+            // the Teams user has time to see her join / be admitted from lobby
+            // before she starts talking, and so ACS audio pipeline is stable.
+            setTimeout(async () => {
+              try {
+                if (!avatarSynthesizer) return;
+                const welcome = sayInput.value
+                  || "Hi! I'm Riya from I T Support. How can I help you today?";
+                log('auto-greet: speaking welcome', 'info');
+                riyaIsSpeaking = true;
+                await avatarSynthesizer.speakTextAsync(welcome);
+                setTimeout(() => { riyaIsSpeaking = false; }, 800);
+              } catch (err) { log('auto-greet err: ' + err.message, 'err'); }
+            }, 4000);
           } else if (currentCall.state === 'Disconnected') {
             btnLeave.disabled = true;
             btnJoin.disabled = false;
