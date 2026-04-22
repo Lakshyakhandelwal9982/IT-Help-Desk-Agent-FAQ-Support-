@@ -171,7 +171,29 @@
     let callAgent = null;
     let currentCall = null;
 
+    // ── STT state (listening to remote participants in the meeting) ────────────
+    let sttAudioContext = null;
+    let sttProcessor = null;
+    let sttPushStream = null;
+    let sttRecognizer = null;
+    let speechConfigForSTT = null;       // reused from avatar init
+    let sessionKey = 'avatar-' + Math.random().toString(36).slice(2, 14);
+    let riyaIsSpeaking = false;           // gate to avoid Riya responding to herself
+    let pendingUserUtterance = '';        // accumulate partial results until end-of-turn
+
     // ────────────────────────────────────────────────────────────────────────────
+    // Fetch bootstrap config on page load (includes voice-bridge secret for /call-turn)
+    (async () => {
+      try {
+        const r = await fetch('/api/avatar/config');
+        if (r.ok) {
+          const cfg = await r.json();
+          window.__VOICE_SECRET__ = cfg.voice_bridge_secret || '';
+          log(`config loaded (voice bridge ${cfg.voice_bridge_secret ? 'ready' : 'MISSING SECRET'})`, 'info');
+        }
+      } catch (err) { log('config load err: ' + err.message, 'err'); }
+    })();
+
     async function startAvatar() {
       btnStart.disabled = true;
       setStatus('fetching token…');
@@ -235,6 +257,8 @@
           btnStop.disabled = false;
           btnSay.disabled = false;
           updateJoinButton();
+          // stash speech config for STT recognizer later
+          speechConfigForSTT = speechConfig;
         } else {
           const cancel = SpeechSDK.CancellationDetails.fromResult(result);
           log('avatar failed: ' + (cancel.errorDetails || result.reason), 'err');
@@ -334,9 +358,11 @@
           setStatus(`call: ${currentCall.state}`);
           if (currentCall.state === 'Connected') {
             btnLeave.disabled = false;
+            attachRemoteAudioListener(currentCall);
           } else if (currentCall.state === 'Disconnected') {
             btnLeave.disabled = true;
             btnJoin.disabled = false;
+            stopSTT();
             currentCall = null;
           }
         });
@@ -356,8 +382,147 @@
     async function leaveMeeting() {
       if (!currentCall) return;
       btnLeave.disabled = true;
+      await stopSTT();
       try { await currentCall.hangUp(); } catch (err) { log('hangup err: ' + err.message, 'err'); }
       log('left meeting');
+    }
+
+    // ── STT on remote-participant audio ───────────────────────────────────────
+    // In a Teams meeting, the audio from other humans arrives as remote audio
+    // streams on the ACS call. We pull a MediaStreamTrack from the first remote
+    // participant, convert to 16kHz PCM via WebAudio, push into Speech SDK's
+    // PushAudioInputStream, and let Azure STT do continuous recognition.
+
+    async function startSTTForRemoteAudio(remoteAudioTrack) {
+      if (sttRecognizer) { log('STT already running, skipping', 'info'); return; }
+      if (!speechConfigForSTT) { log('no speech config for STT', 'err'); return; }
+
+      log('starting STT on remote audio…', 'info');
+
+      // WebAudio: resample the remote track into 16 kHz mono PCM16
+      sttAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      const stream = new MediaStream([remoteAudioTrack]);
+      const source = sttAudioContext.createMediaStreamSource(stream);
+      sttProcessor = sttAudioContext.createScriptProcessor(4096, 1, 1);
+
+      const format = SpeechSDK.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
+      sttPushStream = SpeechSDK.AudioInputStream.createPushStream(format);
+
+      sttProcessor.onaudioprocess = (e) => {
+        const input = e.inputBuffer.getChannelData(0);
+        const pcm16 = new Int16Array(input.length);
+        for (let i = 0; i < input.length; i++) {
+          pcm16[i] = Math.max(-32768, Math.min(32767, input[i] * 32767));
+        }
+        if (sttPushStream) sttPushStream.write(pcm16.buffer);
+      };
+
+      source.connect(sttProcessor);
+      // ScriptProcessor needs a sink to pump audio through — connect to a silent
+      // gain node so we don't actually play anything
+      const silent = sttAudioContext.createGain();
+      silent.gain.value = 0;
+      sttProcessor.connect(silent);
+      silent.connect(sttAudioContext.destination);
+
+      const audioConfig = SpeechSDK.AudioConfig.fromStreamInput(sttPushStream);
+      sttRecognizer = new SpeechSDK.SpeechRecognizer(speechConfigForSTT, audioConfig);
+
+      sttRecognizer.recognized = async (_, e) => {
+        if (e.result.reason !== SpeechSDK.ResultReason.RecognizedSpeech) return;
+        const text = (e.result.text || '').trim();
+        if (!text) return;
+        if (riyaIsSpeaking) {
+          log(`[gated — Riya speaking] heard: "${text}"`, 'info');
+          return;
+        }
+        log(`heard: "${text}"`, 'ok');
+        await handleUserTurn(text);
+      };
+
+      sttRecognizer.canceled = (_, e) => {
+        log(`STT canceled: ${e.errorDetails || e.reason}`, 'err');
+      };
+
+      sttRecognizer.startContinuousRecognitionAsync(
+        () => log('STT active — listening for user speech', 'ok'),
+        (err) => log('STT start failed: ' + err, 'err')
+      );
+    }
+
+    async function stopSTT() {
+      if (sttRecognizer) {
+        try {
+          await new Promise((resolve) =>
+            sttRecognizer.stopContinuousRecognitionAsync(resolve, resolve));
+          sttRecognizer.close();
+        } catch (err) { log('STT stop err: ' + err.message, 'err'); }
+        sttRecognizer = null;
+      }
+      if (sttProcessor) { try { sttProcessor.disconnect(); } catch {} sttProcessor = null; }
+      if (sttAudioContext) { try { await sttAudioContext.close(); } catch {} sttAudioContext = null; }
+      if (sttPushStream) { try { sttPushStream.close(); } catch {} sttPushStream = null; }
+    }
+
+    async function handleUserTurn(userText) {
+      try {
+        const resp = await fetch('/api/voice/call-turn', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            // NOTE: shared-secret header used by the .NET bot. For browser use,
+            // the backend should be adjusted to also accept a session-scoped token.
+            // For now we piggyback on the same secret (avatar demo context).
+            'X-Voice-Secret': window.__VOICE_SECRET__ || '',
+          },
+          body: JSON.stringify({ session_key: sessionKey, text: userText }),
+        });
+        if (!resp.ok) {
+          log(`agent call failed ${resp.status}: ${(await resp.text()).slice(0, 200)}`, 'err');
+          return;
+        }
+        const { answer, confidence } = await resp.json();
+        log(`agent [${confidence}]: ${(answer || '').slice(0, 120)}`, 'info');
+        if (!answer) return;
+        if (!avatarSynthesizer) { log('avatar not ready to speak', 'err'); return; }
+        riyaIsSpeaking = true;
+        try {
+          await avatarSynthesizer.speakTextAsync(answer);
+        } finally {
+          // small grace window for audio tail to drain through the meeting
+          setTimeout(() => { riyaIsSpeaking = false; }, 800);
+        }
+      } catch (err) {
+        log('agent flow err: ' + err.message, 'err');
+      }
+    }
+
+    // Wire STT into the call lifecycle
+    function attachRemoteAudioListener(call) {
+      const checkAndSubscribe = (participant) => {
+        if (!participant || !participant.audioStreams) return;
+        for (const stream of participant.audioStreams) {
+          if (stream.mediaStreamTrack && !sttRecognizer) {
+            startSTTForRemoteAudio(stream.mediaStreamTrack).catch(e =>
+              log('STT start err: ' + e.message, 'err'));
+          }
+        }
+      };
+
+      const handleParticipant = (p) => {
+        log(`remote participant: ${p.displayName || p.identifier?.communicationUserId || 'unknown'}`, 'info');
+        checkAndSubscribe(p);
+        p.on('audioStreamsUpdated', (ev) => {
+          for (const s of ev.added) if (s.mediaStreamTrack && !sttRecognizer) {
+            startSTTForRemoteAudio(s.mediaStreamTrack).catch(e => log('STT err: ' + e.message, 'err'));
+          }
+        });
+      };
+
+      for (const p of call.remoteParticipants) handleParticipant(p);
+      call.on('remoteParticipantsUpdated', (ev) => {
+        for (const p of ev.added) handleParticipant(p);
+      });
     }
 
     btnStart.addEventListener('click', startAvatar);

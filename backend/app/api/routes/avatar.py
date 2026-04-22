@@ -61,10 +61,17 @@ async def speech_token():
 
 @router.get("/config")
 async def avatar_config():
-    """Public config (no secrets) the avatar page needs to bootstrap."""
+    """Bootstrap config for the avatar browser page.
+
+    NOTE: we include VOICE_BRIDGE_SECRET here because the browser needs it to
+    call /api/voice/call-turn. This is acceptable for local demo use where the
+    avatar page is only served to trusted users on localhost / same-origin.
+    For production, replace with a session-scoped short-lived token.
+    """
     return {
         "backend_base": "",  # relative — served from same origin
         "voice_bridge_endpoint": "/api/voice/call-turn",
+        "voice_bridge_secret": settings.VOICE_BRIDGE_SECRET,
         "voice": settings.AZURE_SPEECH_VOICE or "en-IN-NeerjaNeural",
     }
 
